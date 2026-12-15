@@ -1,0 +1,2783 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>纸鸢 · 一只潍坊风筝的四道关</title>
+<link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Ma+Shan+Zheng&family=Noto+Serif+SC:wght@300;400;600;900&display=swap">
+<style>
+/* ============ 0. 基础 ============ */
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{
+  --paper:#eee5d3;
+  --paper-d:#e3d7c0;
+  --ink:#1c1a17;
+  --ink2:#443e36;
+  --ink3:#7b7264;
+  --ink4:#b4a992;
+  --zhu:#a4362a;
+  --zhu-l:#c0593f;
+  --qing:#33575d;
+  --huang:#c19441;
+  --lv:#6f8862;
+  --ease:cubic-bezier(.2,.78,.2,1);
+  --kai:"Ma Shan Zheng","STKaiti","KaiTi","Kaiti SC","Noto Serif SC",serif;
+  --song:"Noto Serif SC","Songti SC","STSong","SimSun",serif;
+}
+html,body{height:100%;overflow:hidden;background:#12100e}
+body{font-family:var(--song);color:var(--ink);-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;background:none;border:none;cursor:pointer}
+img,svg{display:block}
+::selection{background:rgba(164,54,42,.18)}
+
+#viewport{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;
+  background:radial-gradient(circle at 50% 42%,#241f1a,#0e0c0a 72%)}
+#app{position:relative;flex:0 0 auto;width:1080px;height:1920px;overflow:hidden;transform-origin:center center;
+  background:
+    radial-gradient(120% 70% at 18% 2%,rgba(255,253,246,.85),rgba(255,253,246,0) 62%),
+    radial-gradient(90% 60% at 88% 100%,rgba(190,170,136,.42),rgba(190,170,136,0) 66%),
+    linear-gradient(178deg,#f1e9d9 0%,#ece2cf 46%,#e4d8c1 100%);
+  box-shadow:0 40px 100px rgba(0,0,0,.62),0 0 0 1px rgba(0,0,0,.5);
+  isolation:isolate}
+
+/* 纸纤维 + 噪点 */
+#app::before{content:"";position:absolute;inset:0;pointer-events:none;z-index:2;opacity:.5;
+  background-image:
+    repeating-linear-gradient(94deg,rgba(120,104,80,.05) 0 1px,transparent 1px 4px),
+    repeating-linear-gradient(2deg,rgba(120,104,80,.045) 0 1px,transparent 1px 6px)}
+#app::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:3;opacity:.42;mix-blend-mode:multiply;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.82' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23n)' opacity='.34'/%3E%3C/svg%3E")}
+.grain-move{position:absolute;inset:-40px;pointer-events:none;z-index:4;opacity:.16;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='400'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.012 .02' numOctaves='4'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='400' height='400' filter='url(%23g)' opacity='.5'/%3E%3C/svg%3E");
+  mix-blend-mode:multiply;animation:grainDrift 26s steps(6) infinite}
+@keyframes grainDrift{0%{transform:translate(0,0)}50%{transform:translate(-12px,8px)}100%{transform:translate(0,0)}}
+
+/* 册页细框 */
+.frame{position:absolute;inset:34px;z-index:5;pointer-events:none;border:1px solid rgba(28,26,23,.10)}
+.frame i{position:absolute;width:26px;height:26px;border:1px solid rgba(164,54,42,.42)}
+.frame i:nth-child(1){left:-1px;top:-1px;border-right:0;border-bottom:0}
+.frame i:nth-child(2){right:-1px;top:-1px;border-left:0;border-bottom:0}
+.frame i:nth-child(3){left:-1px;bottom:-1px;border-right:0;border-top:0}
+.frame i:nth-child(4){right:-1px;bottom:-1px;border-left:0;border-top:0}
+
+/* ============ 1. 排版 ============ */
+.pg{position:absolute;inset:0;z-index:6;display:flex;flex-direction:column;
+  padding:112px 96px 196px;opacity:0;visibility:hidden;pointer-events:none;
+  transition:opacity .5s var(--ease),visibility .5s}
+.pg.on{opacity:1;visibility:visible;pointer-events:auto}
+
+.rv{opacity:0;transform:translateY(24px);filter:blur(5px);
+  transition:opacity .72s var(--ease),transform .72s var(--ease),filter .72s var(--ease)}
+.pg.on .rv{opacity:1;transform:none;filter:blur(0);
+  transition-delay:calc(var(--i,0)*78ms + 150ms)}
+
+.hd{display:flex;align-items:center;gap:20px;margin-bottom:34px}
+.hd-num{font-family:var(--kai);font-size:30px;color:var(--zhu);line-height:1;
+  width:52px;height:52px;display:flex;align-items:center;justify-content:center;
+  border:1px solid rgba(164,54,42,.5);border-radius:2px}
+.hd-line{flex:1;height:1px;background:linear-gradient(90deg,rgba(28,26,23,.24),rgba(28,26,23,.04))}
+.hd-kicker{font-size:20px;letter-spacing:.26em;color:var(--ink3);white-space:nowrap}
+
+.h1{font-family:var(--kai);font-size:82px;line-height:1.24;font-weight:400;letter-spacing:.02em}
+.h1 em{font-style:normal;color:var(--zhu)}
+.h2{font-family:var(--kai);font-size:54px;line-height:1.35;font-weight:400}
+.lead{margin-top:26px;font-size:30px;line-height:1.92;color:var(--ink2);letter-spacing:.01em}
+.lead b{font-weight:600;color:var(--ink);border-bottom:1px solid rgba(164,54,42,.35);padding-bottom:1px}
+.note{font-size:22px;line-height:1.85;color:var(--ink3);letter-spacing:.02em}
+.micro{font-size:19px;letter-spacing:.28em;color:var(--ink4)}
+
+.rule{height:1px;background:rgba(28,26,23,.14);margin:30px 0}
+.rule-b{height:1px;background:rgba(28,26,23,.14);position:relative}
+.rule-b::after{content:"";position:absolute;left:0;top:-2px;width:64px;height:5px;background:var(--zhu);opacity:.8}
+
+.quote{position:relative;padding-left:34px;font-size:26px;line-height:2.05;color:var(--ink2)}
+.quote::before{content:"";position:absolute;left:0;top:10px;bottom:10px;width:2px;
+  background:linear-gradient(180deg,var(--zhu),rgba(164,54,42,0))}
+.quote cite{display:block;margin-top:12px;font-style:normal;font-size:20px;color:var(--ink3);letter-spacing:.1em}
+
+.seal{display:inline-flex;align-items:center;justify-content:center;background:var(--zhu);color:#f6eee0;
+  font-family:var(--kai);font-size:34px;line-height:1;border-radius:3px;
+  box-shadow:inset 0 0 0 2px rgba(246,238,224,.55),inset 0 0 0 5px rgba(164,54,42,.9);
+  opacity:.92;transform:rotate(-2deg);letter-spacing:.04em}
+.seal.sm{width:64px;height:64px;font-size:22px;letter-spacing:0}
+.seal.md{width:92px;height:92px}
+.seal.lg{width:150px;height:150px;font-size:56px}
+
+.btn{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:14px;
+  height:88px;padding:0 46px;border:1px solid rgba(28,26,23,.5);border-radius:2px;
+  font-size:27px;letter-spacing:.18em;color:var(--ink);background:rgba(255,252,244,.35);
+  transition:transform .3s var(--ease),background .3s,box-shadow .3s,color .3s}
+.btn::after{content:"";position:absolute;right:14px;top:50%;width:6px;height:6px;border-radius:50%;
+  background:var(--zhu);transform:translateY(-50%);opacity:.8}
+.btn:active{transform:translateY(2px) scale(.995)}
+.btn:hover{background:rgba(255,252,244,.8);box-shadow:0 10px 30px rgba(120,90,50,.14)}
+.btn.ghost{height:72px;padding:0 30px;font-size:23px;border-color:rgba(28,26,23,.28);letter-spacing:.1em}
+.btn.ghost::after{display:none}
+.btn.solid{background:var(--ink);color:#f2e9d8;border-color:var(--ink)}
+.btn.solid::after{background:var(--zhu-l)}
+.btn[disabled]{opacity:.34;pointer-events:none}
+
+.tap-hint{display:inline-flex;align-items:center;gap:12px;font-size:22px;letter-spacing:.2em;color:var(--ink3)}
+.tap-hint s{width:26px;height:26px;border:1px solid rgba(164,54,42,.6);border-radius:50%;position:relative;text-decoration:none}
+.tap-hint s::after{content:"";position:absolute;inset:8px;border-radius:50%;background:var(--zhu);
+  animation:pulse 1.8s var(--ease) infinite}
+@keyframes pulse{0%,100%{transform:scale(.4);opacity:.9}50%{transform:scale(1);opacity:.25}}
+
+.art-wrap{flex:1;min-height:0;position:relative;display:flex;align-items:center;justify-content:center;margin:8px 0}
+.art-wrap svg{width:100%;height:100%;overflow:visible}
+
+/* ============ 2. 导航 ============ */
+#nav{position:absolute;left:0;right:0;bottom:0;z-index:40;height:172px;
+  display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:14px;padding:0 60px 18px;
+  background:linear-gradient(180deg,rgba(238,229,211,0),rgba(238,229,211,.94) 46%);
+  transition:opacity .5s var(--ease),transform .5s var(--ease)}
+#nav.hide{opacity:0;transform:translateY(14px);pointer-events:none}
+.adv-slot{position:relative;width:100%;height:76px;display:flex;align-items:center;justify-content:center}
+.adv{position:relative;z-index:3;width:320px;height:72px;display:flex;align-items:center;justify-content:center;gap:16px;
+  border:1px solid rgba(164,54,42,.9);border-radius:2px;
+  background:linear-gradient(180deg,rgba(164,54,42,.96),rgba(150,46,36,.96));
+  color:#f7efe2;cursor:pointer;box-shadow:0 10px 26px rgba(120,50,40,.18);
+  font-family:var(--kai);font-size:32px;letter-spacing:.3em;
+  transition:.5s var(--ease)}
+.adv span{margin-left:.3em}
+.adv i{font-style:normal;font-size:24px;letter-spacing:0;transition:transform .4s var(--ease)}
+.adv:hover{background:linear-gradient(180deg,#b23d30,#9d3226);box-shadow:0 14px 32px rgba(120,50,40,.26)}
+.adv:hover i{transform:translateX(6px)}
+.adv.hide{opacity:0;transform:translateY(12px);pointer-events:none}
+.gate-hint{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;
+  font-size:22px;letter-spacing:.2em;color:var(--ink3);transition:opacity .45s var(--ease);margin:0;text-align:center}
+.gate-hint.hide{opacity:0;pointer-events:none}
+.gate-hint b{color:var(--zhu);font-weight:400}
+#prog{flex:1;display:flex;flex-direction:column;align-items:center;gap:12px}
+.segs{display:flex;gap:7px;align-items:flex-end;height:22px}
+.segs i{width:3px;height:12px;background:rgba(28,26,23,.2);transition:.4s var(--ease);border-radius:1px}
+.segs i.f{background:var(--zhu);height:20px}
+.segs i.c{background:var(--ink);height:16px}
+#pn{font-size:17px;letter-spacing:.24em;color:var(--ink3)}
+#pn b{color:var(--zhu);font-weight:400}
+
+/* ============ 3. 墨迹转场 ============ */
+#wipe{position:absolute;inset:0;z-index:60;pointer-events:none;background:#16130f;
+  clip-path:circle(0px at 50% 50%);will-change:clip-path;filter:blur(1.5px)}
+#wipe.on{pointer-events:auto}
+.ink-drop{position:absolute;z-index:59;border-radius:50%;background:#16130f;pointer-events:none;
+  opacity:0;transform:translate(-50%,-50%) scale(0)}
+
+/* ============ 4. 封面 ============ */
+.pg-cover{padding:0;display:flex;flex-direction:column;justify-content:space-between;
+  padding:100px 96px 120px}
+.cover-bg{position:absolute;inset:0;overflow:hidden;z-index:0}
+.cover-bg svg{width:100%;height:100%}
+.cover-top{position:relative;z-index:7;display:flex;justify-content:space-between;align-items:flex-start}
+.cover-top .micro{line-height:1.9;color:var(--ink3);letter-spacing:.22em}
+.cover-main{position:relative;z-index:7;flex:1;min-height:0;display:flex;align-items:center;
+  justify-content:space-between;gap:24px;padding:20px 0}
+.kite{position:relative;flex:0 0 52%;width:52%;max-width:540px;cursor:grab;touch-action:none;
+  will-change:transform;animation:kiteFloat 7s ease-in-out infinite;z-index:6}
+.kite:active{cursor:grabbing}
+@keyframes kiteFloat{0%,100%{transform:translate3d(0,0,0) rotate(-2.4deg)}50%{transform:translate3d(10px,-22px,0) rotate(1.6deg)}}
+.kite svg{width:100%}
+.thread{position:absolute;inset:0;z-index:1;pointer-events:none;overflow:visible}
+.thread path{fill:none;stroke:rgba(28,26,23,.28);stroke-width:1.4;stroke-dasharray:5 9;
+  animation:threadRun 9s linear infinite}
+@keyframes threadRun{to{stroke-dashoffset:-140}}
+.gust{position:absolute;inset:0;z-index:8;pointer-events:none;opacity:0}
+.gust.on{animation:gustOut 1s var(--ease)}
+@keyframes gustOut{0%{opacity:.9}100%{opacity:0}}
+.gust span{position:absolute;width:3px;height:3px;border-radius:50%;background:rgba(28,26,23,.5)}
+
+.cover-title{display:flex;align-items:flex-start;gap:22px;flex:0 0 auto;padding-top:6px}
+.ct-big{writing-mode:vertical-rl;font-family:var(--kai);font-size:158px;line-height:1.06;
+  letter-spacing:.04em;text-shadow:0 2px 0 rgba(255,255,255,.3)}
+.ct-big b{font-weight:400}
+.ct-side{writing-mode:vertical-rl;font-size:30px;letter-spacing:.3em;color:var(--ink2);
+  padding-top:10px;border-top:1px solid rgba(28,26,23,.22)}
+.cover-sub{position:relative;z-index:7;max-width:700px}
+.cover-foot{position:relative;z-index:7}
+.cover-sub .cs-1{font-family:var(--kai);font-size:34px;letter-spacing:.06em;color:var(--ink2);white-space:nowrap}
+.cover-sub .cs-2{margin-top:14px;font-size:21px;letter-spacing:.3em;color:var(--ink3);white-space:nowrap}
+.cover-sub .cs-3{margin-top:24px;font-size:20px;line-height:1.9;color:var(--ink3);letter-spacing:.04em}
+.cover-cta{position:relative;z-index:7;margin-top:34px;display:flex;align-items:center;gap:22px}
+.cover-cta .ct-line{width:120px;height:1px;background:rgba(28,26,23,.3)}
+
+/* ============ 5. 时间轴 ============ */
+.tl{position:relative;margin-top:6px;padding-left:44px;flex:1;min-height:0;display:flex;flex-direction:column;justify-content:space-evenly}
+.tl::before{content:"";position:absolute;left:9px;top:22px;bottom:22px;width:1px;
+  background:linear-gradient(180deg,rgba(28,26,23,.06),rgba(28,26,23,.28),rgba(28,26,23,.06))}
+.tl-item{position:relative;padding:16px 0;cursor:pointer}
+.tl-dot{position:absolute;left:-44px;top:20px;width:19px;height:19px;border-radius:50%;
+  border:1px solid rgba(28,26,23,.32);background:var(--paper);transition:.45s var(--ease)}
+.tl-item.on .tl-dot{background:var(--zhu);border-color:var(--zhu);box-shadow:0 0 0 5px rgba(164,54,42,.1)}
+.tl-year{font-family:var(--kai);font-size:32px;letter-spacing:.04em;color:var(--ink2);transition:.3s}
+.tl-item.on .tl-year{color:var(--zhu)}
+.tl-word{font-size:22px;letter-spacing:.2em;color:var(--ink3);margin-left:18px}
+.tl-body{max-height:0;overflow:hidden;transition:max-height .55s var(--ease),opacity .4s}
+.tl-item.on .tl-body{max-height:220px;opacity:1}
+.tl-body p{padding:12px 0 4px;font-size:24px;line-height:1.85;color:var(--ink2)}
+
+/* ============ 6. 传说双记 ============ */
+.legend{margin-top:8px;border-top:1px solid rgba(28,26,23,.12);padding-top:22px}
+.legend-tabs{display:flex;gap:30px;margin-bottom:14px}
+.legend-tabs button{font-size:22px;letter-spacing:.12em;color:var(--ink3);padding-bottom:8px;
+  border-bottom:1px solid transparent;transition:.3s}
+.legend-tabs button.on{color:var(--zhu);border-color:var(--zhu)}
+.legend-body{font-size:22px;line-height:1.95;color:var(--ink2);min-height:104px}
+.legend-body cite{font-style:normal;color:var(--ink3);font-size:20px}
+
+/* ============ 7. 四艺印 ============ */
+.arts{flex:1;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:20px;margin:6px 0 18px}
+.art{position:relative;perspective:1200px;cursor:pointer}
+.art-in{position:relative;width:100%;height:100%;transform-style:preserve-3d;
+  transition:transform .85s var(--ease)}
+.art.on .art-in{transform:rotateY(180deg)}
+.art-f{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;
+  border:2px solid rgba(164,54,42,.5);background:rgba(255,252,245,.42);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;
+  transition:box-shadow .4s,border-color .4s}
+.art-f::after{content:"";position:absolute;inset:12px;border:1px solid rgba(164,54,42,.22);pointer-events:none}
+.art:hover .art-f{border-color:rgba(164,54,42,.55);box-shadow:0 16px 40px rgba(120,90,50,.12)}
+.art-f .s{font-family:var(--kai);font-size:148px;line-height:1;color:var(--ink)}
+.art-f .w{font-size:25px;letter-spacing:.34em;color:var(--ink2)}
+.art-b{transform:rotateY(180deg);align-items:flex-start;justify-content:center;padding:30px 32px;gap:10px}
+.art-b h4{font-family:var(--kai);font-size:38px;font-weight:400;color:var(--zhu)}
+.art-b p{font-size:22px;line-height:1.7;color:var(--ink2)}
+.art-b .five{font-size:26px;letter-spacing:.24em;color:var(--ink);margin-top:6px}
+.art-b .five span{display:inline-block;padding:3px 2px;border-bottom:1px solid rgba(164,54,42,.3)}
+
+/* ============ 8. 选竹 ============ */
+.culms{display:flex;gap:18px;align-items:stretch;flex:1;min-height:0;margin-top:6px}
+.culm{flex:1;position:relative;border:1px solid transparent;transition:.4s var(--ease);
+  display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding-bottom:8px}
+.culm svg{width:100%;height:100%;flex:1}
+.culm .cm{font-size:20px;letter-spacing:.16em;color:var(--ink3);margin-top:12px}
+.culm.ok{border-color:rgba(164,54,42,.4);background:rgba(164,54,42,.05)}
+.culm.ok .cm{color:var(--zhu)}
+.culm.ok::after{content:"取";position:absolute;right:12px;top:12px;width:52px;height:52px;
+  display:flex;align-items:center;justify-content:center;background:var(--zhu);color:#f6eee0;
+  font-family:var(--kai);font-size:28px;border-radius:2px;transform:rotate(-4deg)}
+.culm.bad{animation:shake .5s}
+.culm.bad::after{content:"弃";position:absolute;right:12px;top:12px;width:52px;height:52px;
+  display:flex;align-items:center;justify-content:center;border:1px solid rgba(28,26,23,.3);
+  color:var(--ink3);font-family:var(--kai);font-size:26px;border-radius:2px;transform:rotate(-4deg);opacity:.7}
+@keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-9px)}40%{transform:translateX(8px)}60%{transform:translateX(-5px)}80%{transform:translateX(4px)}}
+
+/* ============ 9. 破竹 ============ */
+.hitarea{position:absolute;inset:0;z-index:9;cursor:crosshair;touch-action:none}
+.blade{position:absolute;left:50%;top:0;width:3px;height:100%;background:linear-gradient(180deg,rgba(28,26,23,0),rgba(28,26,23,.7),rgba(28,26,23,0));
+  transform:translateX(-50%) rotate(0deg);opacity:0;pointer-events:none}
+.blade.strike{animation:bladeDown .38s var(--ease)}
+@keyframes bladeDown{0%{opacity:0;transform:translate(-50%,-60%) rotate(-8deg)}
+  40%{opacity:1}100%{opacity:0;transform:translate(-50%,40%) rotate(2deg)}}
+.strip{transition:transform .85s var(--ease)}
+.split-art.done .strip.s1{transform:translateX(-96px) translateY(-6px)}
+.split-art.done .strip.s2{transform:translateX(-32px)}
+.split-art.done .strip.s3{transform:translateX(32px)}
+.split-art.done .strip.s4{transform:translateX(96px) translateY(-6px)}
+.count-badge{position:absolute;right:2px;bottom:26px;font-family:var(--kai);font-size:26px;color:var(--ink3);letter-spacing:.1em}
+.count-badge b{color:var(--zhu);font-size:34px;font-weight:400}
+
+/* ============ 10. 削条 ============ */
+.gauge{position:relative;flex:1;min-height:0;margin:10px 0 0;display:flex;align-items:center;justify-content:center}
+.gauge svg{width:100%;height:auto;max-height:100%;overflow:visible}
+.slider-row{margin-top:22px;display:flex;align-items:center;gap:22px}
+.slider-row .lab{font-size:20px;letter-spacing:.18em;color:var(--ink3);white-space:nowrap}
+input[type=range]{-webkit-appearance:none;appearance:none;flex:1;height:44px;background:none;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:2px;background:rgba(28,26,23,.28)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:30px;margin-top:-14px;
+  border-radius:50%;background:var(--paper);border:1px solid var(--ink);box-shadow:0 0 0 4px rgba(164,54,42,.12)}
+input[type=range]::-moz-range-track{height:2px;background:rgba(28,26,23,.28)}
+input[type=range]::-moz-range-thumb{width:28px;height:28px;border-radius:50%;background:var(--paper);border:1px solid var(--ink)}
+.feedback{display:flex;align-items:center;gap:14px;margin-top:10px;font-size:23px;letter-spacing:.1em;color:var(--ink2);min-height:40px}
+.feedback b{color:var(--zhu);font-weight:400}
+
+/* ============ 11. 烤弯 ============ */
+.bend-stage{position:relative;flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center}
+.bend-stage svg{width:100%;height:100%}
+.lamp{cursor:pointer;touch-action:none}
+.heat-ring{transform-origin:center}
+.straight{transition:none}
+.docile{opacity:0;transition:opacity .4s}
+.bend-stage.ok .docile{opacity:1}
+
+/* ============ 12. 扎结 ============ */
+.knot-stage{position:relative;flex:1;min-height:0}
+.knot-stage svg{width:100%;height:100%}
+.knot{position:absolute;width:72px;height:72px;margin:-36px 0 0 -36px;border-radius:50%;
+  border:1px dashed rgba(28,26,23,.45);cursor:grab;touch-action:none;z-index:8}
+.knot::after{content:"";position:absolute;inset:26px;border-radius:50%;background:var(--zhu);opacity:.9}
+.knot:active{cursor:grabbing}
+.knot-zone{position:absolute;left:50%;top:calc(51.6% - 84px);height:168px;width:150px;margin-left:-75px;background:rgba(111,136,98,.07);
+  border-left:1px dashed rgba(111,136,98,.5);border-right:1px dashed rgba(111,136,98,.5);pointer-events:none}
+.err{display:flex;justify-content:space-between;align-items:baseline;margin-top:14px;
+  font-size:21px;letter-spacing:.14em;color:var(--ink3)}
+.err b{font-family:var(--kai);font-size:36px;font-weight:400;color:var(--ink)}
+.err.good b{color:var(--lv)}
+
+/* ============ 13. 选料 ============ */
+.mat-round{display:flex;align-items:center;gap:14px;margin-top:26px;margin-bottom:6px;font-size:21px;letter-spacing:.16em;color:var(--ink3)}
+.mat-round i{width:9px;height:9px;border-radius:50%;background:rgba(28,26,23,.18)}
+.mat-round i.on{background:var(--zhu)}
+.mat-round i.done{background:var(--lv)}
+.mat-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:8px}
+.mat{height:118px;border:1px solid rgba(28,26,23,.2);background:rgba(255,252,245,.4);
+  display:flex;align-items:center;justify-content:center;gap:12px;font-size:25px;letter-spacing:.1em;
+  transition:.32s var(--ease);position:relative;overflow:hidden}
+.mat:hover{border-color:rgba(164,54,42,.5);background:rgba(255,252,245,.85)}
+.mat.ok{background:rgba(111,136,98,.12);border-color:var(--lv);color:#42533d}
+.mat.no{background:rgba(164,54,42,.07);border-color:rgba(164,54,42,.5);color:var(--zhu)}
+.mat.no::after{content:"";position:absolute;left:0;right:0;top:50%;height:1px;background:rgba(164,54,42,.5)}
+.mat small{font-size:18px;color:var(--ink3);letter-spacing:.04em}
+
+/* ============ 14. 糊法 ============ */
+.glue-tabs{display:flex;gap:12px;margin-top:4px}
+.glue-tabs button{flex:1;height:76px;border:1px solid rgba(28,26,23,.2);font-size:23px;letter-spacing:.12em;
+  color:var(--ink3);transition:.3s var(--ease)}
+.glue-tabs button.on{border-color:var(--ink);color:var(--ink);background:rgba(255,252,245,.7)}
+.glue-art{flex:1;min-height:0;position:relative;margin:12px 0}
+.glue-art svg{width:100%;height:100%}
+.g-cut{opacity:0;transition:opacity .5s .2s}
+.glue-art[data-mode=cut] .g-cut{opacity:1}
+.glue-art[data-mode=cut] .g-wrap{transform:scaleX(.62)}
+.g-wrap{transition:transform .8s var(--ease);transform-origin:center}
+.g-edge{transition:opacity .5s}
+.glue-art[data-mode=cut] .g-edge{opacity:.18}
+
+/* ============ 15. 对比 ============ */
+.compare{position:relative;flex:1;min-height:0;margin:10px 2px 0;overflow:hidden;
+  border:1px solid rgba(28,26,23,.16);cursor:ew-resize;touch-action:none}
+.compare .layer{position:absolute;inset:0}
+.compare .layer svg{width:100%;height:100%}
+.compare .top{clip-path:inset(0 50% 0 0);background:#ece3d2}
+.compare .divider{position:absolute;left:50%;top:0;bottom:0;width:1px;background:rgba(28,26,23,.55);z-index:3;box-shadow:0 0 12px rgba(28,26,23,.18)}
+.compare .handle{position:absolute;left:50%;top:50%;width:64px;height:64px;margin:-32px 0 0 -32px;z-index:4;
+  border-radius:50%;background:rgba(246,238,224,.9);border:1px solid rgba(28,26,23,.4);
+  display:flex;align-items:center;justify-content:center;font-size:18px;letter-spacing:-.1em;color:var(--ink2)}
+.cmp-tag{position:absolute;bottom:12px;z-index:5;font-size:19px;letter-spacing:.2em;color:var(--ink2);
+  background:rgba(246,238,224,.72);padding:4px 10px}
+.cmp-tag.l{left:12px}.cmp-tag.r{right:12px}
+
+/* ============ 16. 纹样 ============ */
+.motif-row{display:flex;gap:10px;margin-top:6px}
+.motif-btn{flex:1;height:112px;border:1px solid rgba(28,26,23,.16);background:rgba(255,252,245,.35);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;transition:.3s var(--ease)}
+.motif-btn svg{width:50px;height:50px;color:var(--ink3);transition:.3s}
+.motif-btn span{font-size:18px;letter-spacing:.14em;color:var(--ink3)}
+.motif-btn.on{border-color:var(--zhu);background:rgba(164,54,42,.06)}
+.motif-btn.on svg,.motif-btn.on span{color:var(--zhu)}
+.sw-row{display:flex;align-items:center;gap:16px;margin-top:16px}
+.sw{width:44px;height:44px;border-radius:50%;border:1px solid rgba(28,26,23,.2);position:relative;transition:.3s}
+.sw.on{transform:scale(1.16);box-shadow:0 0 0 3px var(--paper),0 0 0 4px rgba(28,26,23,.45)}
+.motif-name{font-family:var(--kai);font-size:30px;color:var(--ink)}
+.motif-say{font-size:21px;color:var(--ink3);letter-spacing:.06em}
+
+/* ============ 17. 提线 ============ */
+.line-stage{position:relative;flex:1;min-height:0}
+.line-stage svg{width:100%;height:100%}
+.knot2{position:absolute;width:80px;height:80px;margin:-40px 0 0 -40px;border-radius:50%;
+  border:1px dashed rgba(28,26,23,.4);cursor:grab;touch-action:none;z-index:8}
+.knot2::after{content:"";position:absolute;inset:26px;border-radius:50%;background:var(--qing)}
+.tilt-read{display:flex;justify-content:space-between;align-items:baseline;font-size:20px;letter-spacing:.14em;color:var(--ink3)}
+.tilt-read b{font-family:var(--kai);font-size:32px;color:var(--ink);font-weight:400}
+
+/* ============ 18. 风级 ============ */
+.wind-row{display:flex;gap:10px;margin-top:8px}
+.wind-btn{flex:1;border:1px solid rgba(28,26,23,.18);padding:14px 0 12px;background:rgba(255,252,245,.35);
+  transition:.3s var(--ease)}
+.wind-btn b{display:block;font-family:var(--kai);font-size:34px;font-weight:400;line-height:1.1}
+.wind-btn span{display:block;font-size:16px;letter-spacing:.1em;color:var(--ink3);margin-top:4px}
+.wind-btn.on{border-color:var(--zhu);background:rgba(164,54,42,.07)}
+.wind-btn.on b{color:var(--zhu)}
+.wind-stage{position:relative;flex:1;min-height:0}
+.wind-stage svg{width:100%;height:100%}
+#flyKite{transition:transform .9s var(--ease),opacity .5s}
+.wind-note{min-height:96px;font-size:23px;line-height:1.8;color:var(--ink2);margin-top:10px}
+.wind-note b{color:var(--zhu);font-weight:600}
+.ach{margin-top:6px;display:flex;align-items:center;gap:14px;opacity:0;transform:translateY(8px);transition:.6s var(--ease)}
+.ach.on{opacity:1;transform:none}
+.ach span{font-size:22px;letter-spacing:.12em;color:var(--lv)}
+
+/* ============ 19. 五类 ============ */
+.type-tabs{display:flex;gap:8px;margin-top:4px;flex-wrap:wrap}
+.type-tabs button{padding:10px 20px;border:1px solid rgba(28,26,23,.18);font-size:21px;letter-spacing:.12em;
+  color:var(--ink3);transition:.3s}
+.type-tabs button.on{background:var(--ink);color:#f2e9d8;border-color:var(--ink)}
+.type-art{flex:1;min-height:0;position:relative;margin:10px 0}
+.type-art svg{width:100%;height:100%}
+.type-art .tg{opacity:0;transition:opacity .5s var(--ease)}
+.type-art .tg.on{opacity:1}
+.type-meta{display:grid;grid-template-columns:96px 1fr;gap:10px 16px;font-size:22px;line-height:1.7;color:var(--ink2)}
+.type-meta dt{color:var(--ink3);letter-spacing:.1em;font-size:20px}
+.type-meta dd{margin:0}
+
+/* ============ 20. 龙头蜈蚣 ============ */
+.seg-row{display:flex;gap:12px;margin-top:4px}
+.seg-btn{flex:1;height:88px;border:1px solid rgba(28,26,23,.2);font-size:23px;letter-spacing:.14em;
+  color:var(--ink2);transition:.3s var(--ease);background:rgba(255,252,245,.35)}
+.seg-btn.on{border-color:var(--lv);color:#3f5138;background:rgba(111,136,98,.1)}
+.seg-btn[disabled]{opacity:.3}
+.dragon-stage{position:relative;flex:1;min-height:0}
+.dragon-stage svg{width:100%;height:100%}
+
+/* ============ 21. 传承人 ============ */
+.people{flex:1;display:flex;flex-direction:column;justify-content:center;gap:0;margin-top:10px;min-height:0}
+.person{border-top:1px solid rgba(28,26,23,.16);padding:30px 0 26px;cursor:pointer;transition:.4s;position:relative}
+.person::after{content:"＋";position:absolute;right:2px;top:34px;font-size:26px;color:var(--ink4);transition:.4s}
+.person.on::after{content:"—";color:var(--zhu)}
+.person-hd{display:flex;align-items:baseline;gap:18px;padding-right:46px}
+.person-hd .nm{font-family:var(--kai);font-size:44px;line-height:1.1}
+.person-hd .yr{font-size:19px;letter-spacing:.1em;color:var(--ink3)}
+.person-hd .pl{margin-left:auto;font-size:18px;letter-spacing:.18em;color:var(--ink4)}
+.person-bd{max-height:0;overflow:hidden;transition:max-height .6s var(--ease)}
+.person.on .person-bd{max-height:400px}
+.person-bd p{padding-top:12px;font-size:21px;line-height:1.8;color:var(--ink2)}
+.person-bd p b{color:var(--zhu);font-weight:400}
+.person.on .person-hd .nm{color:var(--zhu)}
+
+/* ============ 22. 城市 ============ */
+.years{display:flex;gap:0;margin-top:18px;position:relative}
+.yr-item{flex:1;text-align:center;position:relative;cursor:pointer;padding-bottom:12px}
+.yr-item::before{content:"";position:absolute;left:0;right:0;top:8px;height:1px;background:rgba(28,26,23,.16)}
+.yr-item i{position:relative;display:block;width:17px;height:17px;margin:0 auto 12px;border-radius:50%;
+  background:var(--paper);border:1px solid rgba(28,26,23,.35);transition:.4s}
+.yr-item.on i{background:var(--zhu);border-color:var(--zhu);box-shadow:0 0 0 5px rgba(164,54,42,.1)}
+.yr-item b{display:block;font-family:var(--kai);font-size:44px;font-weight:400;color:var(--ink2)}
+.yr-item.on b{color:var(--zhu)}
+.yr-item span{font-size:17px;letter-spacing:.08em;color:var(--ink3)}
+.yr-detail{margin-top:16px;min-height:100px;font-size:23px;line-height:1.8;color:var(--ink2)}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:26px 24px;margin-top:8px;flex:1;align-content:center}
+.stat{border-left:2px solid rgba(164,54,42,.35);padding-left:22px}
+.stat b{font-family:var(--kai);font-size:88px;font-weight:400;color:var(--ink);line-height:1}
+.stat b small{font-size:28px;margin-left:6px;color:var(--ink2)}
+.stat span{display:block;margin-top:12px;font-size:22px;letter-spacing:.08em;color:var(--ink3);line-height:1.5}
+
+/* ============ 23. 卡片 ============ */
+.card-wrap{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;margin:4px 0}
+#cardSvg{width:100%;height:100%;max-height:900px}
+.card-acts{display:flex;gap:12px;margin-top:6px}
+.card-acts .btn{flex:1;height:78px;font-size:22px;padding:0 8px;letter-spacing:.1em}
+#stamp{transform-origin:center;transform:scale(2.6) rotate(-14deg);opacity:0;transition:transform .38s cubic-bezier(.2,1.5,.4,1),opacity .2s}
+#stamp.on{transform:scale(1) rotate(-4deg);opacity:.95}
+.toast{position:absolute;left:50%;bottom:186px;transform:translate(-50%,12px);z-index:50;
+  padding:16px 30px;background:rgba(28,26,23,.92);color:#f4ecdb;font-size:22px;letter-spacing:.1em;
+  border-radius:2px;opacity:0;pointer-events:none;transition:.4s var(--ease);white-space:nowrap}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+
+/* ============ 24. 来源 ============ */
+.src-list{flex:1;overflow-y:auto;margin-top:8px;padding-right:8px;min-height:0}
+.src-list::-webkit-scrollbar{width:3px}
+.src-list::-webkit-scrollbar-thumb{background:rgba(28,26,23,.2)}
+.src-item{display:flex;gap:14px;padding:13px 0;border-bottom:1px dotted rgba(28,26,23,.14);font-size:19px;line-height:1.6;color:var(--ink2)}
+.src-item b{color:var(--ink3);font-weight:400;flex:0 0 26px;font-family:var(--kai);font-size:22px}
+.src-item a{color:inherit;text-decoration:none;border-bottom:1px solid rgba(28,26,23,.18)}
+.colophon{margin-top:22px;font-size:19px;line-height:1.9;color:var(--ink3)}
+
+/* ============ 24.5 真机字号校正 ============ */
+.lead{font-size:38px;line-height:1.82}
+.note{font-size:26px;line-height:1.78}
+.quote{font-size:28px}
+.hd-kicker{font-size:22px}
+.tl-year{font-size:36px}
+.tl-word{font-size:24px}
+.tl-body p{font-size:28px}
+.legend-body{font-size:24px}
+.person-bd p{font-size:24px}
+.type-meta{font-size:24px}
+.wind-note{font-size:25px}
+.feedback{font-size:25px}
+.mat{font-size:26px}
+.src-item{font-size:21px}
+.art-b p{font-size:24px}
+.cmp-tag{font-size:20px}
+.btn{font-size:28px}
+.btn.ghost{font-size:24px}
+.card-acts .btn{font-size:23px}
+
+/* ============ 25. 补充态 ============ */
+.gA,.gB{transition:opacity .5s var(--ease)}
+.gB{opacity:0}
+.glue-art[data-mode=cut] .gA{opacity:0}
+.glue-art[data-mode=cut] .gB{opacity:1}
+.lamp{touch-action:none;cursor:pointer}
+.d-part{transition:opacity .7s var(--ease)}
+.mat[disabled],.motif-btn[disabled]{pointer-events:none}
+#knotStage,#lineStage{touch-action:none}
+.person.on .person-bd{overflow-y:auto}
+
+@media (prefers-reduced-motion:reduce){
+  *{animation-duration:.01ms !important;transition-duration:.01ms !important}
+  .rv{opacity:1;transform:none;filter:none}
+}
+</style>
+</head>
+<body>
+<div id="viewport">
+<div id="app">
+
+  <!-- ===== 公共 SVG 定义 ===== -->
+  <svg id="defs" width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <filter id="rough" x="-12%" y="-12%" width="124%" height="124%">
+        <feTurbulence type="fractalNoise" baseFrequency="0.018 0.026" numOctaves="3" seed="9" result="n"/>
+        <feDisplacementMap in="SourceGraphic" in2="n" scale="5" xChannelSelector="R" yChannelSelector="G"/>
+      </filter>
+      <filter id="rough2" x="-14%" y="-14%" width="128%" height="128%">
+        <feTurbulence type="fractalNoise" baseFrequency="0.012 0.02" numOctaves="4" seed="3" result="n"/>
+        <feDisplacementMap in="SourceGraphic" in2="n" scale="9" xChannelSelector="R" yChannelSelector="G"/>
+      </filter>
+      <filter id="wash"><feGaussianBlur stdDeviation="14"/></filter>
+      <filter id="wash2"><feGaussianBlur stdDeviation="5"/></filter>
+      <filter id="soft"><feGaussianBlur stdDeviation="1.6"/></filter>
+      <radialGradient id="halo" cx="50%" cy="50%" r="50%">
+        <stop offset="0" stop-color="#1c1a17" stop-opacity=".13"/>
+        <stop offset="55%" stop-color="#1c1a17" stop-opacity=".06"/>
+        <stop offset="100%" stop-color="#1c1a17" stop-opacity="0"/>
+      </radialGradient>
+
+      <!-- 毛竹：圆筒受光 -->
+      <linearGradient id="g-bam" x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0" stop-color="#5f5c3a"/>
+        <stop offset=".1" stop-color="#837d4f"/>
+        <stop offset=".3" stop-color="#b3aa76"/>
+        <stop offset=".46" stop-color="#cbc28c"/>
+        <stop offset=".62" stop-color="#b1a873"/>
+        <stop offset=".84" stop-color="#827c4f"/>
+        <stop offset="1" stop-color="#565334"/>
+      </linearGradient>
+      <linearGradient id="g-bam-old" x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0" stop-color="#565334"/>
+        <stop offset=".16" stop-color="#7a7449"/>
+        <stop offset=".4" stop-color="#a49b68"/>
+        <stop offset=".56" stop-color="#b5ab76"/>
+        <stop offset=".8" stop-color="#877f4f"/>
+        <stop offset="1" stop-color="#4e4b2f"/>
+      </linearGradient>
+      <linearGradient id="g-paper" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#fbf5e6"/>
+        <stop offset=".55" stop-color="#f3e9d2"/>
+        <stop offset="1" stop-color="#e6d8ba"/>
+      </linearGradient>
+      <linearGradient id="g-zhu" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#bd4a3b"/>
+        <stop offset="1" stop-color="#8e2a20"/>
+      </linearGradient>
+
+      <!-- 沙燕风筝 · 主体轮廓（坐标域 0–400 × 24–356，中心 200,185） -->
+      <path id="swallow" d="M200 20 C220 20 233 33 233 50 C233 60 229 66 224 70 C286 74 344 92 372 114 C388 126 386 142 370 142 C332 148 296 168 272 198 C260 214 252 232 250 250 L244 298 C240 320 232 342 222 360 C213 348 205 330 200 308 C195 330 187 348 178 360 C168 342 160 320 156 298 L150 250 C148 232 140 214 128 198 C104 168 68 148 30 142 C14 142 12 126 28 114 C56 92 114 74 176 70 C171 66 167 60 167 50 C167 33 180 20 200 20 Z"/>
+      <!-- 沙燕细节：翅骨 · 腰带 · 燕眼（与 #swallow 同域，叠放使用） -->
+      <g id="swallow-line" fill="none" stroke-linecap="round">
+        <path d="M230 84 C284 90 332 104 358 122" stroke-width="2.2" opacity=".5"/>
+        <path d="M170 84 C116 90 68 104 42 122" stroke-width="2.2" opacity=".5"/>
+        <path d="M240 108 C286 118 318 134 338 154" stroke-width="1.4" opacity=".3"/>
+        <path d="M160 108 C114 118 82 134 62 154" stroke-width="1.4" opacity=".3"/>
+        <path d="M252 240 C246 254 242 264 240 276" stroke-width="1.6" opacity=".38"/>
+        <path d="M148 240 C154 254 158 264 160 276" stroke-width="1.6" opacity=".38"/>
+        <path d="M200 90 V248" stroke-width="1.4" opacity=".28"/>
+        <path d="M240 262 C232 278 224 292 218 304" stroke-width="1.4" opacity=".32"/>
+        <path d="M160 262 C168 278 176 292 182 304" stroke-width="1.4" opacity=".32"/>
+      </g>
+      <!-- 蝠 -->
+      <g id="m-bat"><path d="M0 -16 C7 -25 16 -23 18 -13 L36 -26 C43 -31 50 -23 45 -14 L32 -1 C43 7 47 18 42 29 C31 25 18 23 6 27 L0 34 L-6 27 C-18 23 -31 25 -42 29 C-47 18 -43 7 -32 -1 L-45 -14 C-50 -23 -43 -31 -36 -26 L-18 -13 C-16 -23 -7 -25 0 -16 Z"/></g>
+      <!-- 金鱼 -->
+      <g id="m-fish"><path d="M-28 0 C-22 -22 2 -28 16 -12 C26 -3 26 6 17 13 C2 26 -22 20 -28 0 Z"/><path d="M16 0 L42 -20 L37 0 L42 20 Z"/><circle cx="-16" cy="-4" r="2.6"/></g>
+      <!-- 蝴蝶（完整，左右对称） -->
+      <g id="m-butterfly">
+        <path d="M-2 -6 C-10 -28 -32 -34 -40 -18 C-46 -6 -32 6 -4 6 L-4 18 C-20 24 -26 38 -16 42 C-6 46 0 34 -2 22 Z"/>
+        <path d="M-2 -6 C-10 -28 -32 -34 -40 -18 C-46 -6 -32 6 -4 6 L-4 18 C-20 24 -26 38 -16 42 C-6 46 0 34 -2 22 Z" transform="scale(-1,1)"/>
+      </g>
+      <!-- 葫芦 -->
+      <g id="m-gourd"><path d="M0 -40 C13 -40 18 -31 14 -23 C10 -15 10 -10 13 -4 C19 4 22 16 12 26 C3 35 -8 33 -13 23 C-19 11 -13 1 -9 -4 C-6 -8 -6 -14 -11 -21 C-16 -29 -11 -40 0 -40 Z"/><path d="M0 -44 L0 -50" stroke-width="2"/></g>
+      <!-- 八卦 -->
+      <g id="m-bagua" stroke="currentColor" fill="currentColor"><path d="M0 -36 L25 -25 L36 0 L25 25 L0 36 L-25 25 L-36 0 L-25 -25 Z" fill="none" stroke-width="2.4"/><circle cx="0" cy="0" r="13" fill="none" stroke-width="2"/><path d="M0 -13 A13 13 0 0 1 0 13 A6.5 6.5 0 0 1 0 0 A6.5 6.5 0 0 0 0 -13Z" stroke="none"/></g>
+      <!-- 龙头蜈蚣 · 一个腰节（圆片骨架 + 蜈蚣足） -->
+      <g id="cc-seg">
+        <ellipse rx="42" ry="27" fill="url(#g-paper)" stroke="#1c1a17" stroke-width="2.6"/>
+        <ellipse rx="42" ry="27" fill="none" stroke="#a4362a" stroke-width="3" opacity=".7"/>
+        <ellipse rx="27" ry="16.5" fill="none" stroke="#33575d" stroke-width="1.6" opacity=".5"/>
+        <ellipse rx="12" ry="7" fill="#a4362a" opacity=".28"/>
+        <circle r="4.4" fill="#a4362a" opacity=".9"/>
+        <g stroke="#1c1a17" stroke-width="2.2" stroke-linecap="round" fill="none" opacity=".8">
+          <path d="M-36 -13 l-15 -11"/><path d="M-40 8 l-17 3"/>
+          <path d="M36 -13 l15 -11"/><path d="M40 8 l17 3"/>
+        </g>
+        <g stroke="#1c1a17" stroke-width="1.4" fill="none" opacity=".35">
+          <ellipse rx="20" ry="11" transform="rotate(28)"/>
+        </g>
+      </g>
+    </defs>
+  </svg>
+
+  <div class="grain-move"></div>
+  <div class="frame"><i></i><i></i><i></i><i></i></div>
+
+  <!-- ======================= 01 封面 ======================= -->
+  <section class="pg pg-cover on" id="p1">
+    <div class="cover-bg">
+      <svg viewBox="0 0 1080 1920" preserveAspectRatio="xMidYMid slice">
+        <circle cx="806" cy="250" r="92" fill="#a4362a" opacity=".13"/>
+        <g filter="url(#wash)" opacity=".2">
+          <path d="M-60 900 C60 812 150 872 240 780 C330 690 420 800 520 754 C620 708 700 812 800 744 C880 690 990 750 1140 676 L1140 1300 L-60 1300 Z" fill="#3a4a46"/>
+        </g>
+        <g filter="url(#wash2)" opacity=".17">
+          <path d="M-60 1090 C80 1010 170 1064 280 986 C380 916 470 1010 570 970 C670 930 760 1022 880 962 C980 912 1050 964 1140 920 L1140 1420 L-60 1420 Z" fill="#2b3b38"/>
+        </g>
+        <g stroke="#4a443c" stroke-width="1.5" fill="none" opacity=".16">
+          <path d="M96 1660 q70 -16 140 0 t140 0 t140 0"/>
+          <path d="M180 1704 q60 -14 120 0 t120 0"/>
+          <path d="M700 1604 q56 -12 112 0 t112 0"/>
+          <path d="M760 1650 q50 -10 100 0"/>
+        </g>
+        <g stroke="#4a443c" stroke-width="1" fill="none" opacity=".12">
+          <path d="M120 380 q90 -46 180 0 t180 0"/>
+          <path d="M160 420 q70 -34 140 0"/>
+        </g>
+      </svg>
+    </div>
+
+    <svg class="thread" viewBox="0 0 1080 1920" preserveAspectRatio="none" style="opacity:.55">
+      <path d="M320 900 C230 1140 160 1340 110 1600"/>
+      <path d="M320 900 C400 1120 440 1360 500 1620" opacity=".45"/>
+    </svg>
+
+    <div class="cover-top rv" style="--i:0">
+      <div class="micro">国家级非物质文化遗产<br>风筝制作技艺（潍坊风筝）<br>编号 Ⅷ-88</div>
+      <div class="micro" style="text-align:right">山东 · 潍坊<br>WEIFANG · SHANDONG</div>
+    </div>
+
+    <div class="cover-main">
+      <div class="kite" id="coverKite">
+        <svg viewBox="0 0 400 380">
+          <!-- 蒙面纸 -->
+          <g filter="url(#rough)">
+            <use href="#swallow" fill="url(#g-paper)" stroke="#1c1a17" stroke-width="3.4"/>
+          </g>
+          <!-- 竹条骨架（透出纸背） -->
+          <g fill="none" stroke="#b09b6a" stroke-linecap="round" opacity=".55">
+            <path d="M200 48 V298" stroke-width="3"/>
+            <path d="M226 78 C286 84 344 102 370 124" stroke-width="2.6"/>
+            <path d="M174 78 C114 84 56 102 30 124" stroke-width="2.6"/>
+            <path d="M246 100 C286 110 316 124 336 140" stroke-width="1.6" opacity=".7"/>
+            <path d="M154 100 C114 110 84 124 64 140" stroke-width="1.6" opacity=".7"/>
+          </g>
+          <!-- 燕嘴 -->
+          <path d="M195 21 L200 6 L206 21 Z" fill="#1c1a17" opacity=".85"/>
+          <use href="#swallow-line" stroke="#3d3833" opacity=".8"/>
+          <!-- 彩绘：翅上蝠纹 -->
+          <use href="#m-bat" transform="translate(94,131) scale(.76)" fill="#a4362a" opacity=".8"/>
+          <use href="#m-bat" transform="translate(306,131) scale(-.76,.76)" fill="#a4362a" opacity=".8"/>
+          <!-- 彩绘：翅尖花青 -->
+          <path d="M300 98 C330 106 356 118 372 132 C356 146 328 142 306 130 Z" fill="#33575d" opacity=".38"/>
+          <path d="M100 98 C70 106 44 118 28 132 C44 146 72 142 94 130 Z" fill="#33575d" opacity=".38"/>
+          <!-- 燕眼 -->
+          <g fill="#a4362a">
+            <circle cx="186" cy="46" r="5.4"/><circle cx="214" cy="46" r="5.4"/>
+          </g>
+          <circle cx="184" cy="44.5" r="1.8" fill="#faf3e4" opacity=".85"/>
+          <circle cx="212" cy="44.5" r="1.8" fill="#faf3e4" opacity=".85"/>
+          <!-- 腰带 -->
+          <path d="M156 252 C182 268 218 268 244 252" stroke="#a4362a" stroke-width="4.4" fill="none" opacity=".55"/>
+          <path d="M162 264 C186 278 214 278 238 264" stroke="#33575d" stroke-width="2.2" fill="none" opacity=".4"/>
+          <g fill="#c19441" opacity=".6"><path d="M200 112 l10 14 -10 14 -10 -14 z"/></g>
+        </svg>
+      </div>
+
+      <div class="cover-title">
+        <div class="ct-big rv" style="--i:1"><b>纸鸢</b></div>
+        <div class="ct-side rv" style="--i:2">一只潍坊风筝的四道关</div>
+      </div>
+    </div>
+
+    <div class="cover-foot">
+      <div class="cover-sub">
+        <div class="cs-1 rv" style="--i:3">扎 · 糊 · 绘 · 放</div>
+        <div class="cs-2 rv" style="--i:4">三十六道工序 · 一根毛竹</div>
+        <div class="cs-3 rv" style="--i:5">从选竹到试飞，把一只风筝重新做一遍。</div>
+      </div>
+      <div class="cover-cta rv" style="--i:6">
+        <span class="tap-hint"><s></s>轻触 · 起风</span>
+        <span class="ct-line"></span>
+      </div>
+    </div>
+    <div class="gust" id="gust"></div>
+  </section>
+
+  <!-- ======================= 02 源流 ======================= -->
+  <section class="pg" id="p2" data-nav="1">
+    <header class="hd rv" style="--i:0">
+      <span class="hd-num">壹</span>
+      <span class="hd-line"></span>
+      <span class="hd-kicker">源流 · ORIGIN</span>
+    </header>
+    <h2 class="h1 rv" style="--i:1">风起于<em>六百年前</em></h2>
+    <p class="lead rv" style="--i:2">潍坊风筝兴于明初的杨家埠村。村民本就会刻印木版年画，便把印年画的纸与颜料用到风筝上——先自娱，再馈赠，终成商品。</p>
+
+    <div class="tl rv" style="--i:3" id="tl">
+      <div class="tl-item on" data-i="0">
+        <span class="tl-dot"></span>
+        <div><span class="tl-year">南北朝</span><span class="tl-word">传书</span></div>
+        <div class="tl-body"><p>风筝开始成为传递信息的工具。</p></div>
+      </div>
+      <div class="tl-item" data-i="1">
+        <span class="tl-dot"></span>
+        <div><span class="tl-year">隋唐</span><span class="tl-word">纸裱</span></div>
+        <div class="tl-body"><p>造纸业发达，民间开始用纸裱糊风筝。</p></div>
+      </div>
+      <div class="tl-item" data-i="2">
+        <span class="tl-dot"></span>
+        <div><span class="tl-year">明初</span><span class="tl-word">杨家埠</span></div>
+        <div class="tl-body"><p>村民已有木版年画刻印技术，用印年画的纸、颜料绘制图案扎制风筝；初为自娱或馈赠，后渐成商品。</p></div>
+      </div>
+      <div class="tl-item" data-i="3">
+        <span class="tl-dot"></span>
+        <div><span class="tl-year">清乾隆</span><span class="tl-word">成俗</span></div>
+        <div class="tl-body"><p>风筝已成为当地重要手工业；清明前后竞放风筝，成为踏春风俗。</p></div>
+      </div>
+      <div class="tl-item" data-i="4">
+        <span class="tl-dot"></span>
+        <div><span class="tl-year">2006</span><span class="tl-word">入名录</span></div>
+        <div class="tl-body"><p>“风筝制作技艺（潍坊风筝）”经批准列入第一批国家级非物质文化遗产名录，编号 Ⅷ-88。</p></div>
+      </div>
+    </div>
+
+    <div class="legend rv" style="--i:4">
+      <div class="legend-tabs">
+        <button class="on" data-l="0">相传 · 墨子木鸢</button>
+        <button data-l="1">相传 · 鲁班木鹊</button>
+      </div>
+      <div class="legend-body" id="legendBody">
+        “（墨子）费时三年，以木制木鸢，飞升天空”，三年而成，蜚一日而败。<cite>——《韩非子·外储说》</cite>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================= 03 四艺 ======================= -->
+  <section class="pg" id="p3" data-nav="1">
+    <header class="hd rv" style="--i:0">
+      <span class="hd-num">贰</span>
+      <span class="hd-line"></span>
+      <span class="hd-kicker">工序 · CRAFT</span>
+    </header>
+    <h2 class="h1 rv" style="--i:1">扎 糊 绘 放</h2>
+    <p class="lead rv" style="--i:2">传统潍坊风筝经<b>三十六道工序</b>，归为四艺。四者互为依存，环环相扣——少一步，风筝就少了魂。</p>
+
+    <div class="arts rv" style="--i:3">
+      <div class="art" data-a="0">
+        <div class="art-in">
+          <div class="art-f"><span class="s">扎</span><span class="w">做骨架</span></div>
+          <div class="art-f art-b"><h4>扎 · 做骨架</h4><p>竹条三根起，不过七根。</p><div class="five"><span>选</span><span>劈</span><span>弯</span><span>削</span><span>接</span></div></div>
+        </div>
+      </div>
+      <div class="art" data-a="1">
+        <div class="art-in">
+          <div class="art-f"><span class="s">糊</span><span class="w">上蒙面</span></div>
+          <div class="art-f art-b"><h4>糊 · 上蒙面</h4><p>看造型选料，先绘后糊。</p><div class="five"><span>选</span><span>裁</span><span>糊</span><span>边</span><span>校</span></div></div>
+        </div>
+      </div>
+      <div class="art" data-a="2">
+        <div class="art-in">
+          <div class="art-f"><span class="s">绘</span><span class="w">上彩</span></div>
+          <div class="art-f art-b"><h4>绘 · 上彩</h4><p>红黄蓝三色，重笔浓抹。</p><div class="five"><span>色</span><span>底</span><span>描</span><span>染</span><span>修</span></div></div>
+        </div>
+      </div>
+      <div class="art" data-a="3">
+        <div class="art-in">
+          <div class="art-f"><span class="s">放</span><span class="w">试飞调校</span></div>
+          <div class="art-f art-b"><h4>放 · 试飞调校</h4><p>风筝的另一半，是“调”。</p><div class="five"><span>风</span><span>线</span><span>放</span><span>调</span><span>收</span></div></div>
+        </div>
+      </div>
+    </div>
+    <p class="note rv" style="--i:4">轻触四枚印，看每一艺的五个关键动作。</p>
+  </section>
+
+<!-- ======================= 04 选竹 ======================= -->
+  <section class="pg" id="p4" data-nav="1">
+    <header class="hd rv" style="--i:0">
+      <span class="hd-num">叁</span>
+      <span class="hd-line"></span>
+      <span class="hd-kicker">扎 · 选竹 · STEP 01</span>
+    </header>
+    <h2 class="h1 rv" style="--i:1">从一根毛竹开始</h2>
+    <p class="lead rv" style="--i:2">选竹要<b>“节长、竹丝少”</b>。取节长、直的部分，避开竹节密集段——这是骨架周正的第一道前提。</p>
+
+    <div class="culms rv" style="--i:3" id="culms">
+      <button class="culm" data-ok="0">
+        <svg viewBox="0 0 260 700" preserveAspectRatio="xMidYMid meet">
+          <path d="M130 10 C136 240 124 470 131 690" stroke="#4a443c" stroke-width="54" fill="none" stroke-linecap="round" opacity=".22"/>
+          <path d="M130 10 C136 240 124 470 131 690" stroke="url(#g-bam-old)" stroke-width="48" fill="none" stroke-linecap="round"/>
+          <ellipse cx="130" cy="13" rx="23" ry="6.4" fill="#cfc4a0" stroke="#413e2a" stroke-width="2"/>
+          <ellipse cx="130" cy="13" rx="12" ry="3.2" fill="none" stroke="#8c855c" stroke-width="1.4" opacity=".75"/>
+          <!-- 竹青斑与高光 -->
+          <path d="M112 30 C118 240 108 470 113 676" stroke="#efe6bf" stroke-width="6" fill="none" opacity=".26" stroke-linecap="round"/>
+          <path d="M146 40 C150 250 142 470 147 672" stroke="#3f3c24" stroke-width="7" fill="none" opacity=".22"/>
+          <g stroke="#6c744899" stroke-width="1.1" fill="none" opacity=".5">
+            <path d="M118 26 C124 240 114 470 119 684"/><path d="M126 26 C132 240 122 470 127 684"/>
+            <path d="M137 26 C141 240 133 470 138 684"/><path d="M145 26 C148 240 141 470 146 684"/>
+            <path d="M122 26 C128 240 118 470 123 684"/><path d="M133 26 C138 240 129 470 134 684"/>
+          </g>
+          <!-- 密集竹节 -->
+          <g fill="none" stroke="#413e2a" stroke-width="2.2" opacity=".75">
+            <ellipse cx="130" cy="44" rx="24" ry="5.4"/><ellipse cx="130" cy="78" rx="24" ry="5.4"/>
+            <ellipse cx="130" cy="112" rx="24" ry="5.4"/><ellipse cx="130" cy="146" rx="24" ry="5.4"/>
+            <ellipse cx="130" cy="180" rx="24" ry="5.4"/><ellipse cx="130" cy="214" rx="24" ry="5.4"/>
+            <ellipse cx="130" cy="248" rx="24" ry="5.4"/><ellipse cx="130" cy="282" rx="24" ry="5.4"/>
+            <ellipse cx="130" cy="316" rx="24" ry="5.4"/><ellipse cx="130" cy="350" rx="24" ry="5.4"/>
+            <ellipse cx="130" cy="384" rx="24" ry="5.4"/><ellipse cx="130" cy="418" rx="24" ry="5.4"/>
+            <ellipse cx="130" cy="452" rx="24" ry="5.4"/><ellipse cx="130" cy="486" rx="24" ry="5.4"/>
+            <ellipse cx="130" cy="520" rx="24" ry="5.4"/><ellipse cx="130" cy="554" rx="24" ry="5.4"/>
+          </g>
+          <g stroke="#f4edd2" stroke-width="2" fill="none" opacity=".28">
+            <path d="M106 39 H154"/><path d="M106 73 H154"/><path d="M106 107 H154"/><path d="M106 141 H154"/>
+            <path d="M106 175 H154"/><path d="M106 209 H154"/><path d="M106 243 H154"/><path d="M106 277 H154"/>
+            <path d="M106 311 H154"/><path d="M106 345 H154"/><path d="M106 379 H154"/><path d="M106 413 H154"/>
+            <path d="M106 447 H154"/><path d="M106 481 H154"/><path d="M106 515 H154"/><path d="M106 549 H154"/>
+          </g>
+        </svg>
+        <span class="cm">甲 · 节密丝多</span>
+      </button>
+
+      <button class="culm" data-ok="1">
+        <svg viewBox="0 0 260 700" preserveAspectRatio="xMidYMid meet">
+          <path d="M130 10 C134 250 126 470 131 690" stroke="#4a443c" stroke-width="55" fill="none" stroke-linecap="round" opacity=".2"/>
+          <path d="M130 10 C134 250 126 470 131 690" stroke="url(#g-bam)" stroke-width="49" fill="none" stroke-linecap="round"/>
+          <ellipse cx="130" cy="13" rx="23.5" ry="6.6" fill="#ded3ae" stroke="#413e2a" stroke-width="2"/>
+          <ellipse cx="130" cy="13" rx="12" ry="3.3" fill="none" stroke="#8c855c" stroke-width="1.4" opacity=".75"/>
+          <path d="M111 28 C115 250 108 470 113 678" stroke="#f2ead0" stroke-width="7" fill="none" opacity=".3" stroke-linecap="round"/>
+          <path d="M147 36 C150 250 143 470 148 674" stroke="#3f3c24" stroke-width="8" fill="none" opacity=".2"/>
+          <!-- 竹膜与细丝（少） -->
+          <g stroke="#7c8452" stroke-width="1" fill="none" opacity=".32">
+            <path d="M124 24 C130 250 121 470 126 686"/><path d="M136 24 C141 250 132 470 137 686"/>
+          </g>
+          <path d="M104 236 C112 250 148 250 156 236" stroke="#f8f2dc" stroke-width="3" fill="none" opacity=".35"/>
+          <!-- 疏节 -->
+          <g fill="none" stroke="#413e2a" stroke-width="2.6" opacity=".8">
+            <ellipse cx="130" cy="118" rx="24.5" ry="6"/>
+            <ellipse cx="130" cy="248" rx="24.5" ry="6"/>
+            <ellipse cx="130" cy="378" rx="24.5" ry="6"/>
+            <ellipse cx="130" cy="508" rx="24.5" ry="6"/>
+            <ellipse cx="130" cy="638" rx="24.5" ry="6"/>
+          </g>
+          <g stroke="#fffaea" stroke-width="2.6" fill="none" opacity=".3">
+            <path d="M105 111 H155"/><path d="M105 241 H155"/><path d="M105 371 H155"/><path d="M105 501 H155"/><path d="M105 631 H155"/>
+          </g>
+          <g stroke="#3f3c24" stroke-width="1.4" fill="none" opacity=".35">
+            <path d="M106 125 H154"/><path d="M106 255 H154"/><path d="M106 385 H154"/><path d="M106 515 H154"/><path d="M106 645 H154"/>
+          </g>
+        </svg>
+        <span class="cm">乙 · 节长丝少</span>
+      </button>
+
+      <button class="culm" data-ok="0">
+        <svg viewBox="0 0 260 700" preserveAspectRatio="xMidYMid meet">
+          <path d="M126 10 C100 200 158 380 120 690" stroke="#4a443c" stroke-width="50" fill="none" stroke-linecap="round" opacity=".2"/>
+          <path d="M126 10 C100 200 158 380 120 690" stroke="url(#g-bam-old)" stroke-width="45" fill="none" stroke-linecap="round"/>
+          <ellipse cx="126" cy="13" rx="21.5" ry="6" fill="#c8bd99" stroke="#413e2a" stroke-width="2" transform="rotate(-6 126 13)"/>
+          <ellipse cx="126" cy="13" rx="11" ry="3" fill="none" stroke="#8c855c" stroke-width="1.3" opacity=".7" transform="rotate(-6 126 13)"/>
+          <path d="M110 24 C86 200 144 380 106 682" stroke="#efe6bf" stroke-width="6" fill="none" opacity=".24" stroke-linecap="round"/>
+          <g fill="none" stroke="#413e2a" stroke-width="2.4" opacity=".7">
+            <ellipse cx="112" cy="160" rx="22" ry="5.4" transform="rotate(-16 112 160)"/>
+            <ellipse cx="140" cy="300" rx="22" ry="5.4" transform="rotate(12 140 300)"/>
+            <ellipse cx="116" cy="440" rx="22" ry="5.4" transform="rotate(-8 116 440)"/>
+            <ellipse cx="106" cy="580" rx="22" ry="5.4" transform="rotate(-6 106 580)"/>
+          </g>
+          <g stroke="#f4edd2" stroke-width="2" fill="none" opacity=".3">
+            <path d="M90 154 L134 166"/><path d="M118 294 L162 306"/><path d="M94 434 L138 446"/><path d="M84 574 L128 586"/>
+          </g>
+          <!-- 裂纹与虫眼 -->
+          <path d="M156 330 C168 364 160 400 146 428" stroke="#7a3524" stroke-width="2.6" fill="none" opacity=".8"/>
+          <path d="M160 342 l6 8 M158 372 l7 5" stroke="#7a3524" stroke-width="1.6" fill="none" opacity=".6"/>
+          <ellipse cx="150" cy="392" rx="5" ry="7" fill="#3f3c24" opacity=".65"/>
+          <path d="M104 200 C112 206 118 214 122 224" stroke="#7a3524" stroke-width="2" fill="none" opacity=".55"/>
+        </svg>
+        <span class="cm">丙 · 弯且有裂</span>
+      </button>
+    </div>
+    <p class="feedback rv" style="--i:4" id="culmMsg">轻触竹段，选一根能用的。</p>
+  </section>
+
+  <!-- ======================= 05 破竹 ======================= -->
+  <section class="pg" id="p5" data-nav="1">
+    <header class="hd rv" style="--i:0">
+      <span class="hd-num">肆</span>
+      <span class="hd-line"></span>
+      <span class="hd-kicker">扎 · 破竹 · STEP 02</span>
+    </header>
+    <h2 class="h1 rv" style="--i:1">一刀，四开</h2>
+    <p class="lead rv" style="--i:2">选竹材 → 破竹材 → 削竹条 → 修竹条 → 弯竹条 → 扎结竹条。第一刀定生死，竹节处最易跑偏。</p>
+
+    <div class="art-wrap rv" style="--i:3">
+      <div class="split-art" id="splitArt" style="position:absolute;inset:0">
+        <span class="count-badge">破竹 <b id="strikeNum">0</b> / 3</span>
+        <div class="blade" id="blade"></div>
+        <div class="hitarea" id="splitHit"></div>
+        <svg viewBox="0 0 760 860" preserveAspectRatio="xMidYMid meet">
+          <g id="strips">
+            <g class="strip" data-s="-1.5">
+              <path d="M248 60 C250 300 248 560 252 800 L286 800 C284 560 286 300 284 60 Z" fill="#cfc3a9" stroke="#4a443c" stroke-width="2"/>
+              <path d="M266 90 C268 300 266 560 268 780" stroke="#a4362a" stroke-width="1" opacity=".35" fill="none"/>
+            </g>
+            <g class="strip" data-s="-0.5">
+              <path d="M284 60 C286 300 284 560 286 800 L320 800 C318 560 320 300 318 60 Z" fill="#d8cdb5" stroke="#4a443c" stroke-width="2"/>
+            </g>
+            <g class="strip" data-s="0.5">
+              <path d="M318 60 C320 300 318 560 320 800 L354 800 C352 560 354 300 352 60 Z" fill="#cfc3a9" stroke="#4a443c" stroke-width="2"/>
+            </g>
+            <g class="strip" data-s="1.5">
+              <path d="M352 60 C354 300 352 560 354 800 L388 800 C386 560 388 300 386 60 Z" fill="#d8cdb5" stroke="#4a443c" stroke-width="2"/>
+            </g>
+          </g>
+          <g id="culmTop" opacity="1">
+            <ellipse cx="318" cy="58" rx="70" ry="17" fill="none" stroke="#4a443c" stroke-width="2.4"/>
+            <ellipse cx="318" cy="58" rx="46" ry="10" fill="none" stroke="#4a443c" stroke-width="1.4" opacity=".6"/>
+            <g stroke="#4a443c" stroke-width="2.6" opacity=".7">
+              <path d="M236 210 H400"/><path d="M238 400 H402"/><path d="M236 590 H400"/><path d="M238 760 H402"/>
+            </g>
+          </g>
+        </svg>
+      </div>
+    </div>
+    <p class="feedback rv" style="--i:4" id="splitMsg">轻触竹身，落刀。</p>
+  </section>
+
+  <!-- ======================= 06 削条 ======================= -->
+  <section class="pg" id="p6" data-nav="1">
+    <header class="hd rv" style="--i:0">
+      <span class="hd-num">伍</span>
+      <span class="hd-line"></span>
+      <span class="hd-kicker">扎 · 削条 · STEP 03</span>
+    </header>
+    <h2 class="h1 rv" style="--i:1">削出一条<em>均匀</em>的竹条</h2>
+    <p class="lead rv" style="--i:2">“竹条均匀”是左右对称的前提。推削、抽削，一遍一遍把竹条削到同厚——差一丝，骨架就歪。</p>
+
+    <div class="gauge rv" style="--i:3">
+      <svg viewBox="80 120 840 420" preserveAspectRatio="xMidYMid meet">
+        <circle cx="450" cy="264" r="240" fill="url(#halo)" filter="url(#rough2)" opacity=".85"/>
+        <g stroke="rgba(28,26,23,.28)" stroke-width="1.8" stroke-dasharray="10 12">
+          <path d="M250 183 H800"/><path d="M250 317 H800"/>
+        </g>
+        <text x="116" y="192" font-size="26" fill="#4a443c" letter-spacing="4">上限</text>
+        <text x="116" y="326" font-size="26" fill="#4a443c" letter-spacing="4">下限</text>
+        <g id="stripG" filter="url(#soft)">
+          <rect id="stripRect" x="180" y="135" width="690" height="231" rx="2" fill="#cbbfa4" stroke="#4a443c" stroke-width="2.8"/>
+          <path id="stripGrain" d="M200 195 H850" stroke="#4a443c" stroke-width="1.4" opacity=".32"/>
+          <path id="stripGrain2" d="M200 292 H850" stroke="#4a443c" stroke-width="1.4" opacity=".2"/>
+          <path id="stripEdge" d="M200 150 H850" stroke="#f4ecd9" stroke-width="4" opacity=".55"/>
+          <path d="M230 210 H520 M600 236 H820 M260 262 H430" stroke="#8a7c5e" stroke-width="1.2" opacity=".28"/>
+        </g>
+        <g stroke="#a4362a" stroke-width="2.2" stroke-dasharray="14 10" opacity=".55">
+          <path d="M250 183 H800"/><path d="M250 317 H800"/>
+        </g>
+        <g stroke="#a4362a" stroke-width="2.4" fill="none" opacity=".9">
+          <path d="M884 178 V322"/>
+          <path d="M872 190 L884 178 L896 190"/><path d="M872 310 L884 322 L896 310"/>
+        </g>
+        <text x="884" y="356" font-size="22" fill="#a4362a" text-anchor="middle" letter-spacing="2">尺</text>
+
+        <g id="plane" transform="translate(200,398) rotate(-3)" filter="url(#soft)">
+          <ellipse cx="140" cy="94" rx="150" ry="10" fill="rgba(28,26,23,.11)"/>
+          <!-- 木身 -->
+          <path d="M16 26 Q10 10 32 8 H246 Q266 10 260 30 L250 72 Q246 86 228 86 H42 Q24 86 20 72 Z" fill="#c2b28c" stroke="#4a443c" stroke-width="3" stroke-linejoin="round"/>
+          <!-- 侧板与木纹 -->
+          <path d="M22 42 H254" stroke="#4a443c" stroke-width="1.2" opacity=".3"/>
+          <g stroke="#8a7c5e" stroke-width="1.3" fill="none" opacity=".34">
+            <path d="M40 20 C80 26 140 14 200 20 C222 22 238 20 250 18"/>
+            <path d="M46 60 C96 66 168 54 236 60"/>
+            <path d="M60 74 C120 78 190 70 238 74"/>
+          </g>
+          <!-- 铜钉 -->
+          <circle cx="34" cy="30" r="3.2" fill="#8d8577" stroke="#4a443c" stroke-width="1.2"/>
+          <circle cx="240" cy="70" r="3.2" fill="#8d8577" stroke="#4a443c" stroke-width="1.2"/>
+          <!-- 刨口与刀刃 -->
+          <path d="M110 8 L158 8 L138 48 H122 Z" fill="#9a8d70" stroke="#4a443c" stroke-width="2.4" stroke-linejoin="round"/>
+          <path d="M116 2 H154 L134 56 H108 Z" fill="#cfc6b2" stroke="#3d3833" stroke-width="2.4" stroke-linejoin="round"/>
+          <path d="M104 56 H136" stroke="#3d3833" stroke-width="4.6" stroke-linecap="round"/>
+          <path d="M112 14 L146 14" stroke="#fffdf6" stroke-width="1.6" opacity=".6"/>
+          <!-- 手柄 -->
+          <path d="M232 8 C248 -8 266 2 264 16 C262 26 250 30 244 24" fill="none" stroke="#4a443c" stroke-width="3.4" stroke-linecap="round"/>
+          <path d="M238 12 C248 4 256 8 256 16" fill="none" stroke="#8a7c5e" stroke-width="2" opacity=".6"/>
+          <!-- 刨花 -->
+          <path d="M104 62 C86 78 62 72 54 52 C47 35 60 26 70 40 C76 49 68 56 62 50" fill="none" stroke="#c19441" stroke-width="3" opacity=".9"/>
+          <path d="M112 70 C96 90 70 92 54 74 C48 67 50 60 56 62" fill="none" stroke="#c19441" stroke-width="2.4" opacity=".6"/>
+        </g>
+      </svg>
+    </div>
+
+    <div class="slider-row rv" style="--i:4">
+      <span class="lab">推削</span>
+      <input type="range" id="thinRange" min="0" max="100" value="88" step="1" aria-label="竹条厚度">
+      <span class="lab" id="thinVal">厚</span>
+    </div>
+    <p class="feedback rv" style="--i:5" id="thinMsg">太厚。再削。</p>
+  </section>
+
+  <!-- ======================= 07 烤弯 ======================= -->
+  <section class="pg" id="p7" data-nav="1">
+    <header class="hd rv" style="--i:0">
+      <span class="hd-num">陆</span>
+      <span class="hd-line"></span>
+      <span class="hd-kicker">扎 · 烤弯 · STEP 04</span>
+    </header>
+    <h2 class="h1 rv" style="--i:1">火上一寸，手里一分</h2>
+    <p class="lead rv" style="--i:2">用酒精灯烘烤，按图纸慢慢烤出弧度。竹条受热定型，<b>冷了就会回弹</b>——全靠手感与节奏。</p>
+
+    <div class="bend-stage rv" style="--i:3" id="bendStage">
+      <svg viewBox="0 0 900 720" preserveAspectRatio="xMidYMid meet">
+        <circle cx="450" cy="470" r="300" fill="url(#halo)" filter="url(#rough2)" opacity=".8"/>
+        <g stroke="#a4362a" stroke-width="2.4" stroke-dasharray="13 11" fill="none" opacity=".34">
+          <path d="M60 520 Q450 60 840 520"/>
+        </g>
+        <text x="450" y="70" font-size="26" fill="#a4362a" text-anchor="middle" letter-spacing="6" opacity=".62">图纸弧度</text>
+
+        <path id="bendStrip" d="M60 520 Q450 520 840 520" fill="none" stroke="#6b6355" stroke-width="34" stroke-linecap="round"/>
+        <path id="bendGrain" d="M60 520 Q450 520 840 520" fill="none" stroke="#f2e9d7" stroke-width="11" stroke-linecap="round" opacity=".5"/>
+        <path d="M150 520 H236 M600 520 H690" stroke="#3d3833" stroke-width="2.6" opacity=".3"/>
+
+        <g class="lamp" id="lamp" transform="translate(450,548) scale(1.22) translate(-450,-548)">
+          <ellipse cx="450" cy="668" rx="136" ry="17" fill="rgba(28,26,23,.11)"/>
+          <!-- 玻璃灯体 -->
+          <path d="M368 604 C368 562 532 562 532 604 L522 650 C522 672 378 672 378 650 Z"
+            fill="#efe4cd" stroke="#3f3a33" stroke-width="2.8" stroke-linejoin="round"/>
+          <path d="M382 602 C382 570 518 570 518 602" fill="none" stroke="#3f3a33" stroke-width="2" opacity=".55"/>
+          <!-- 玻璃高光 -->
+          <path d="M396 606 C398 626 402 642 410 656" fill="none" stroke="#fffdf6" stroke-width="7" stroke-linecap="round" opacity=".75"/>
+          <path d="M506 610 C502 628 496 642 488 654" fill="none" stroke="#fffdf6" stroke-width="4" stroke-linecap="round" opacity=".45"/>
+          <!-- 液面 -->
+          <path d="M392 618 C420 628 480 628 508 618" fill="none" stroke="#33575d" stroke-width="2" opacity=".35"/>
+          <!-- 金属灯口 -->
+          <path d="M406 564 H494 L488 546 H412 Z" fill="#8d8577" stroke="#3f3a33" stroke-width="2.4" stroke-linejoin="round"/>
+          <path d="M410 556 H490" stroke="#3f3a33" stroke-width="1.4" opacity=".5"/>
+          <!-- 灯芯 -->
+          <path d="M444 546 h12 v-9 h-12 z" fill="#3f3a33"/>
+          <!-- 三层火焰 -->
+          <g id="flame" opacity=".85">
+            <path d="M450 532 C474 556 486 578 480 598 C474 612 452 614 442 604 C430 592 432 560 450 532 Z" fill="#c19441" opacity=".34"/>
+            <path d="M450 546 C466 566 476 582 472 596 C468 606 452 608 445 600 C436 590 438 566 450 546 Z" fill="#c19441" opacity=".55"/>
+            <path d="M450 562 C460 576 464 588 460 596 C456 602 448 602 444 596 C440 586 444 572 450 562 Z" fill="#f6efdd" opacity=".92"/>
+          </g>
+          <!-- 热气 -->
+          <path d="M508 540 C524 520 512 500 524 482 M470 516 C478 500 466 486 474 470" stroke="#7b7264" stroke-width="2" fill="none" opacity=".2"/>
+          <!-- 灯帽 -->
+          <path d="M566 646 h44 l-6 -26 h-32 z" fill="#e5d9c2" stroke="#3f3a33" stroke-width="2" opacity=".9"/>
+          <circle id="heatRing" class="heat-ring" cx="450" cy="520" r="126" fill="none" stroke="#a4362a" stroke-width="2"
+            stroke-dasharray="792" stroke-dashoffset="792" opacity=".75" transform="rotate(-90 450 520)"/>
+        </g>
+        <text x="450" y="700" font-size="24" fill="#7b7264" text-anchor="middle" letter-spacing="6">按住 · 烘烤</text>
+
+        <g class="docile" id="docileMark">
+          <path d="M356 300 l-14 -14 l14 -14" stroke="#6f8862" stroke-width="2.4" fill="none"/>
+          <text x="376" y="304" font-size="20" fill="#6f8862" letter-spacing="3">定型</text>
+        </g>
+      </svg>
+    </div>
+    <p class="feedback rv" style="--i:4" id="bendMsg">按住火焰，让竹条吃热。</p>
+  </section>
+
+  <!-- ======================= 08 扎结 ======================= -->
+  <section class="pg" id="p8" data-nav="1">
+    <header class="hd rv" style="--i:0">
+      <span class="hd-num">柒</span>
+      <span class="hd-line"></span>
+      <span class="hd-kicker">扎 · 扎结 · STEP 05</span>
+    </header>
+    <h2 class="h1 rv" style="--i:1">左右，误差不过毫米</h2>
+    <p class="lead rv" style="--i:2">骨架必须左右对称。<b>左右误差不过毫米</b>，才能做出理想的造型，否则一放飞就偏飞。——王永训</p>
+
+    <div class="knot-stage rv" style="--i:3" id="knotStage">
+      <div class="knot-zone" id="knotZone"></div>
+      <svg viewBox="0 0 900 620" preserveAspectRatio="xMidYMid meet">
+        <path d="M450 40 V590" stroke="rgba(28,26,23,.16)" stroke-width="1" stroke-dasharray="8 10"/>
+        <text x="460" y="60" font-size="17" fill="#b4a992" letter-spacing="2">中轴</text>
+
+        <g opacity=".14" transform="translate(450,330) scale(1.35)">
+          <use href="#swallow" transform="translate(-200,-185)" fill="none" stroke="#4a443c" stroke-width="1.2"/>
+        </g>
+        <g id="frameG" stroke="#4a443c" stroke-width="9" fill="none" stroke-linecap="round">
+          <path id="armL" d="M450 320 Q300 330 168 452"/>
+          <path id="armR" d="M450 320 Q600 330 732 452"/>
+          <path d="M450 320 Q452 200 444 96"/>
+        </g>
+        <g id="frameGrain" stroke="#f2e9d7" stroke-width="3" fill="none" stroke-linecap="round" opacity=".5">
+          <path id="armL2" d="M450 320 Q300 330 168 452"/>
+          <path id="armR2" d="M450 320 Q600 330 732 452"/>
+        </g>
+        <g stroke="#4a443c" stroke-width="8" fill="none" stroke-linecap="round" opacity=".92">
+          <path d="M450 330 V566"/>
+          <path d="M168 452 L450 566 L732 452"/>
+        </g>
+
+        <g stroke="#a4362a" stroke-width="1.4" fill="none" opacity=".8">
+          <path id="dimL" d="M450 500 H300"/>
+          <path id="dimR" d="M450 500 H600"/>
+        </g>
+        <text id="dimLT" x="374" y="490" font-size="18" fill="#a4362a" text-anchor="middle">200</text>
+        <text id="dimRT" x="526" y="490" font-size="18" fill="#a4362a" text-anchor="middle">200</text>
+
+        <g id="symMark" opacity="0">
+          <path d="M420 250 l14 -14 l14 14" stroke="#6f8862" stroke-width="2.4" fill="none"/>
+          <text x="452" y="252" font-size="19" fill="#6f8862" letter-spacing="3">对称</text>
+        </g>
+      </svg>
+      <div class="knot" id="knot"></div>
+    </div>
+
+    <div class="err rv" style="--i:4" id="errBox">
+      <span>左右误差</span><b id="errVal">±5.0 mm</b>
+    </div>
+  </section>
+
+  <!-- ======================= 09 选料 ======================= -->
+  <section class="pg" id="p9" data-nav="1">
+    <header class="hd rv" style="--i:0">
+      <span class="hd-num">捌</span>
+      <span class="hd-line"></span>
+      <span class="hd-kicker">糊 · 选料 · STEP 06</span>
+    </header>
+    <h2 class="h1 rv" style="--i:1">糊什么，用什么</h2>
+    <p class="lead rv" style="--i:2">一般用纸；高档用<b>矾绢、薄绸</b>。但选料不是越贵越好——要看它飞起来像不像。</p>
+
+    <div class="mat-round rv" style="--i:3" id="matRound">
+      <i class="on"></i><i></i><i></i><span id="roundTxt">壹 / 叁</span>
+    </div>
+
+    <div class="art-wrap rv" style="--i:4;margin-top:0">
+      <svg viewBox="150 40 580 220" preserveAspectRatio="xMidYMid meet" id="matArt" style="max-height:520px">
+        <!-- 蜻蜓风筝 -->
+        <g class="mg on" data-g="0">
+          <!-- 后翅 -->
+          <g>
+            <path d="M304 142 C348 124 394 108 432 96 C442 93 448 100 440 108 C412 124 362 140 324 149 C313 151 301 148 304 142 Z"
+              fill="url(#g-paper)" stroke="#1c1a17" stroke-width="2" stroke-linejoin="round" opacity=".95"/>
+            <g stroke="#5f6b4a" stroke-width="1" fill="none" opacity=".45">
+              <path d="M312 144 C352 128 396 114 430 104"/>
+              <path d="M320 148 C356 136 396 124 430 114"/>
+              <path d="M356 132 l2 -9 M386 120 l2 -8 M414 110 l2 -8"/>
+            </g>
+          </g>
+          <g transform="matrix(1 0 0 -1 0 300)">
+            <path d="M304 142 C348 124 394 108 432 96 C442 93 448 100 440 108 C412 124 362 140 324 149 C313 151 301 148 304 142 Z"
+              fill="url(#g-paper)" stroke="#1c1a17" stroke-width="2" stroke-linejoin="round" opacity=".95"/>
+            <g stroke="#5f6b4a" stroke-width="1" fill="none" opacity=".45">
+              <path d="M312 144 C352 128 396 114 430 104"/>
+              <path d="M320 148 C356 136 396 124 430 114"/>
+              <path d="M356 132 l2 -9 M386 120 l2 -8 M414 110 l2 -8"/>
+            </g>
+          </g>
+          <!-- 前翅 -->
+          <g>
+            <path d="M318 136 C372 108 452 76 514 54 C527 50 535 58 525 68 C493 100 396 134 340 146 C328 149 315 144 318 136 Z"
+              fill="url(#g-paper)" stroke="#1c1a17" stroke-width="2.2" stroke-linejoin="round"/>
+            <path d="M318 136 C372 108 452 76 514 54" fill="none" stroke="#a4362a" stroke-width="5" opacity=".55"/>
+            <g stroke="#5f6b4a" stroke-width="1" fill="none" opacity=".45">
+              <path d="M332 140 C394 110 468 80 512 62"/>
+              <path d="M336 144 C398 118 468 94 514 78"/>
+              <path d="M382 116 l3 -10 M430 96 l3 -9 M476 78 l3 -9"/>
+              <path d="M400 108 l10 6 M446 88 l9 6"/>
+            </g>
+            <ellipse cx="516" cy="60" rx="9" ry="4" fill="#3f3a33" opacity=".7" transform="rotate(-22 516 60)"/>
+          </g>
+          <g transform="matrix(1 0 0 -1 0 300)">
+            <path d="M318 136 C372 108 452 76 514 54 C527 50 535 58 525 68 C493 100 396 134 340 146 C328 149 315 144 318 136 Z"
+              fill="url(#g-paper)" stroke="#1c1a17" stroke-width="2.2" stroke-linejoin="round"/>
+            <path d="M318 136 C372 108 452 76 514 54" fill="none" stroke="#a4362a" stroke-width="5" opacity=".55"/>
+            <g stroke="#5f6b4a" stroke-width="1" fill="none" opacity=".45">
+              <path d="M332 140 C394 110 468 80 512 62"/>
+              <path d="M336 144 C398 118 468 94 514 78"/>
+              <path d="M382 116 l3 -10 M430 96 l3 -9 M476 78 l3 -9"/>
+              <path d="M400 108 l10 6 M446 88 l9 6"/>
+            </g>
+            <ellipse cx="516" cy="60" rx="9" ry="4" fill="#3f3a33" opacity=".7" transform="rotate(-22 516 60)"/>
+          </g>
+          <!-- 竹脊 -->
+          <path d="M250 150 H652" stroke="#c2b28c" stroke-width="3" opacity=".85"/>
+          <!-- 腹 -->
+          <path d="M282 138 C332 134 420 140 520 143 C580 145 622 147 648 150 C622 153 580 155 520 157 C420 160 332 166 282 162 Z"
+            fill="url(#g-zhu)" stroke="#1c1a17" stroke-width="2" stroke-linejoin="round"/>
+          <g stroke="#3b1a14" stroke-width="1.4" opacity=".45">
+            <path d="M344 140 V160"/><path d="M384 141 V159"/><path d="M424 142 V158"/><path d="M464 142.5 V157.5"/>
+            <path d="M504 143 V157"/><path d="M544 144 V156"/><path d="M584 145 V155"/><path d="M620 146.5 V153.5"/>
+          </g>
+          <path d="M330 150 C420 146 540 147 640 150" stroke="#f6d9a8" stroke-width="2" fill="none" opacity=".45"/>
+          <!-- 胸与头 -->
+          <ellipse cx="296" cy="150" rx="22" ry="17" fill="#33575d" stroke="#1c1a17" stroke-width="2"/>
+          <circle cx="262" cy="150" r="18" fill="#6f8862" stroke="#1c1a17" stroke-width="2.2"/>
+          <ellipse cx="254" cy="143" rx="10" ry="8.5" fill="#a4362a" stroke="#1c1a17" stroke-width="1.6"/>
+          <ellipse cx="254" cy="158" rx="10" ry="8.5" fill="#a4362a" stroke="#1c1a17" stroke-width="1.6"/>
+          <circle cx="251" cy="141" r="2.6" fill="#f8f1e1" opacity=".8"/>
+          <circle cx="251" cy="156" r="2.6" fill="#f8f1e1" opacity=".7"/>
+          <path d="M240 138 C232 128 226 122 216 118" stroke="#3f3a33" stroke-width="1.8" fill="none"/>
+          <path d="M240 162 C232 172 226 178 216 182" stroke="#3f3a33" stroke-width="1.8" fill="none"/>
+        </g>
+        <!-- 鱼形风筝（鲤） -->
+        <g class="mg" data-g="1">
+          <!-- 尾鳍 -->
+          <path d="M586 136 C614 108 648 88 672 82 C666 108 666 134 674 150 C666 166 666 192 672 218 C648 212 614 192 586 164 Z"
+            fill="#e8b98a" stroke="#1c1a17" stroke-width="2.4" stroke-linejoin="round" opacity=".95"/>
+          <g stroke="#8a4a2a" stroke-width="1.2" fill="none" opacity=".5">
+            <path d="M596 142 C620 118 646 102 666 92"/><path d="M596 150 C620 140 646 128 670 120"/>
+            <path d="M596 158 C620 168 646 180 666 190"/><path d="M596 156 C620 158 646 160 668 158"/>
+          </g>
+          <!-- 背鳍 / 胸鳍 -->
+          <path d="M430 106 C452 84 494 78 526 90 C506 96 486 104 470 118 Z" fill="#c19441" stroke="#1c1a17" stroke-width="2"/>
+          <path d="M392 178 C404 198 428 208 448 202 C432 194 418 186 410 174 Z" fill="#c19441" stroke="#1c1a17" stroke-width="2"/>
+          <!-- 鱼身 -->
+          <path d="M334 150 C348 116 396 102 452 102 C524 102 570 118 592 142 C598 148 598 152 592 158 C570 182 524 198 452 198 C396 198 348 184 334 150 Z"
+            fill="url(#g-zhu)" stroke="#1c1a17" stroke-width="2.6" stroke-linejoin="round"/>
+          <path d="M340 150 C356 168 400 182 452 184 C512 184 556 172 580 156" fill="none" stroke="#f2c179" stroke-width="14" opacity=".45"/>
+          <!-- 鳞片 -->
+          <g fill="none" stroke="#f7e6c4" stroke-width="1.3" opacity=".55">
+            <path d="M372 128 q9 8 0 16 q9 8 0 16 q9 8 0 16"/>
+            <path d="M398 120 q10 9 0 18 q10 9 0 18 q10 9 0 18 q10 9 0 16"/>
+            <path d="M426 116 q10 10 0 20 q10 10 0 20 q10 10 0 20 q10 10 0 18"/>
+            <path d="M454 114 q10 10 0 20 q10 10 0 20 q10 10 0 20 q10 10 0 18"/>
+            <path d="M482 114 q10 10 0 20 q10 10 0 20 q10 10 0 20 q10 10 0 18"/>
+            <path d="M510 116 q10 10 0 20 q10 10 0 20 q10 10 0 18"/>
+            <path d="M538 122 q9 9 0 18 q9 9 0 18 q9 9 0 16"/>
+            <path d="M564 132 q8 8 0 16 q8 8 0 14"/>
+          </g>
+          <!-- 鳃与眼 -->
+          <path d="M370 122 C364 142 364 158 370 178" fill="none" stroke="#1c1a17" stroke-width="2.2" opacity=".8"/>
+          <circle cx="352" cy="140" r="7.5" fill="#f8f1e1" stroke="#1c1a17" stroke-width="2"/>
+          <circle cx="350" cy="140" r="3.4" fill="#1c1a17"/>
+          <path d="M336 158 C342 156 348 158 350 162" fill="none" stroke="#1c1a17" stroke-width="2"/>
+          <!-- 竹架 -->
+          <g stroke="#c2b28c" stroke-width="2.4" opacity=".55">
+            <path d="M348 150 C420 146 500 148 580 150"/>
+            <path d="M420 104 C424 130 424 170 420 196"/>
+          </g>
+        </g>
+        <!-- 蝴蝶风筝 -->
+        <g class="mg" data-g="2">
+          <g transform="translate(444,150) rotate(-90) scale(.86)">
+            <!-- 后翅 -->
+            <path d="M-9 8 C-46 0 -82 14 -86 42 C-90 68 -58 78 -34 58 C-18 45 -11 26 -9 8 Z"
+              fill="#f0d9b2" stroke="#1c1a17" stroke-width="3" stroke-linejoin="round"/>
+            <path d="M9 8 C46 0 82 14 86 42 C90 68 58 78 34 58 C18 45 11 26 9 8 Z"
+              fill="#f0d9b2" stroke="#1c1a17" stroke-width="3" stroke-linejoin="round"/>
+            <circle cx="-48" cy="42" r="10" fill="#33575d" opacity=".5"/>
+            <circle cx="48" cy="42" r="10" fill="#33575d" opacity=".5"/>
+            <!-- 前翅 -->
+            <path d="M-8 -26 C-38 -64 -88 -68 -96 -38 C-104 -8 -74 16 -44 6 C-22 0 -12 -10 -8 -26 Z"
+              fill="url(#g-paper)" stroke="#1c1a17" stroke-width="3.2" stroke-linejoin="round"/>
+            <path d="M8 -26 C38 -64 88 -68 96 -38 C104 -8 74 16 44 6 C22 0 12 -10 8 -26 Z"
+              fill="url(#g-paper)" stroke="#1c1a17" stroke-width="3.2" stroke-linejoin="round"/>
+            <path d="M-14 -30 C-42 -56 -78 -58 -92 -36" fill="none" stroke="#a4362a" stroke-width="6" opacity=".5"/>
+            <path d="M14 -30 C42 -56 78 -58 92 -36" fill="none" stroke="#a4362a" stroke-width="6" opacity=".5"/>
+            <circle cx="-58" cy="-22" r="12" fill="#a4362a" opacity=".45"/>
+            <circle cx="58" cy="-22" r="12" fill="#a4362a" opacity=".45"/>
+            <circle cx="-58" cy="-22" r="5" fill="#f8f1e1" opacity=".8"/>
+            <circle cx="58" cy="-22" r="5" fill="#f8f1e1" opacity=".8"/>
+            <!-- 竹架 -->
+            <g stroke="#c2b28c" stroke-width="2.6" opacity=".55">
+              <path d="M0 -56 V58"/><path d="M-92 -30 C-60 -18 60 -18 92 -30"/>
+            </g>
+            <!-- 身 -->
+            <path d="M0 -52 C8 -52 11 -22 11 8 C11 40 7 56 0 62 C-7 56 -11 40 -11 8 C-11 -22 -8 -52 0 -52 Z"
+              fill="#1c1a17" opacity=".85"/>
+            <path d="M0 -40 C4 -40 5 -10 5 12" stroke="#7b7264" stroke-width="1.6" fill="none" opacity=".6"/>
+            <circle cx="0" cy="-58" r="10" fill="#33575d" stroke="#1c1a17" stroke-width="2"/>
+            <circle cx="-4" cy="-60" r="2.4" fill="#f8f1e1" opacity=".8"/>
+            <path d="M-5 -66 C-14 -82 -28 -90 -40 -94 M5 -66 C14 -82 28 -90 40 -94" fill="none" stroke="#1c1a17" stroke-width="2.2"/>
+            <circle cx="-40" cy="-94" r="3.4" fill="#a4362a"/><circle cx="40" cy="-94" r="3.4" fill="#a4362a"/>
+          </g>
+        </g>
+      </svg>
+    </div>
+
+    <p class="feedback rv" style="--i:5" id="matQ">糊一只蜻蜓，蒙面用什么？</p>
+    <div class="mat-grid rv" style="--i:6" id="matGrid">
+      <button class="mat" data-m="paper">纸<small>一般用</small></button>
+      <button class="mat" data-m="juan">矾绢<small>高档</small></button>
+      <button class="mat" data-m="chou">薄绸<small>高档</small></button>
+      <button class="mat" data-m="pi">皮纸<small>防风纸</small></button>
+    </div>
+  </section>
+
+<!-- ======================= 10 糊法 ======================= -->
+  <section class="pg" id="p10" data-nav="1">
+    <header class="hd rv" style="--i:0">
+      <span class="hd-num">玖</span>
+      <span class="hd-line"></span>
+      <span class="hd-kicker">糊 · 二法 · STEP 07</span>
+    </header>
+    <h2 class="h1 rv" style="--i:1">包边，还是裁边</h2>
+    <p class="lead rv" style="--i:2">两种糊法，区别只在<b>竹条露不露</b>：包边把纸包贴在竹条的四个面上；裁边只贴两个面，浆糊干后用刀裁去多余纸边。</p>
+
+    <div class="glue-tabs rv" style="--i:3" id="glueTabs">
+      <button class="on" data-g="wrap">包边儿 · 四面</button>
+      <button data-g="cut">裁边儿 · 两面</button>
+    </div>
+
+    <div class="glue-art rv" style="--i:4" data-mode="wrap" id="glueArt">
+      <svg viewBox="80 88 760 372" preserveAspectRatio="xMidYMid meet">
+        <g opacity=".35" stroke="#4a443c" stroke-width="1" stroke-dasharray="6 8" fill="none">
+          <path d="M110 250 H790"/><path d="M110 310 H790"/>
+        </g>
+        <text x="110" y="236" font-size="17" fill="#7b7264" letter-spacing="3">竹条</text>
+
+        <rect x="100" y="252" width="700" height="56" rx="2" fill="#cbbfa4" stroke="#4a443c" stroke-width="2.6"/>
+        <path d="M120 268 H780 M120 292 H780" stroke="#4a443c" stroke-width="1" opacity=".28"/>
+
+        <g class="gA">
+          <g class="g-fold">
+            <path d="M250 206 C250 196 262 190 276 190 H320 C334 190 344 198 344 210 V350 C344 362 334 370 320 370 H276 C262 370 250 362 250 350 Z"
+              fill="#f7f0e0" stroke="#4a443c" stroke-width="2.4"/>
+            <path d="M560 206 C560 196 572 190 586 190 H630 C644 190 656 198 656 210 V350 C656 362 644 370 630 370 H586 C572 370 560 362 560 350 Z"
+              fill="#f7f0e0" stroke="#4a443c" stroke-width="2.4"/>
+            <path d="M250 214 C300 206 300 206 344 214 M250 342 C300 350 300 350 344 342" stroke="#4a443c" stroke-width="1.4" fill="none" opacity=".55"/>
+            <path d="M560 214 C610 206 610 206 656 214 M560 342 C610 350 610 350 656 342" stroke="#4a443c" stroke-width="1.4" fill="none" opacity=".55"/>
+          </g>
+          <g fill="#a4362a">
+            <circle cx="297" cy="252" r="4"/><circle cx="297" cy="308" r="4"/>
+            <circle cx="608" cy="252" r="4"/><circle cx="608" cy="308" r="4"/>
+          </g>
+          <text x="450" y="430" font-size="20" fill="#4a443c" text-anchor="middle" letter-spacing="4">纸 · 包住四个面</text>
+        </g>
+
+        <g class="gB">
+          <path d="M282 252 H312 V308 H282 Z" fill="#f7f0e0" stroke="#4a443c" stroke-width="2.2"/>
+          <path d="M592 252 H622 V308 H592 Z" fill="#f7f0e0" stroke="#4a443c" stroke-width="2.2"/>
+          <g stroke="#a4362a" stroke-width="2" fill="none">
+            <path d="M312 236 V324"/><path d="M592 236 V324"/>
+            <path d="M306 244 L312 236 L318 244"/><path d="M586 244 L592 236 L598 244"/>
+          </g>
+          <text x="330" y="212" font-size="18" fill="#a4362a" letter-spacing="2">刀裁</text>
+          <text x="450" y="430" font-size="20" fill="#4a443c" text-anchor="middle" letter-spacing="4">纸 · 只贴两个面，露出削修过的竹条</text>
+          <path d="M380 300 C400 300 400 300 420 300" stroke="#4a443c" stroke-width="1" stroke-dasharray="3 5"/>
+        </g>
+
+        <text x="450" y="122" font-size="22" fill="#7b7264" text-anchor="middle" letter-spacing="6">横截面 · 示意</text>
+      </svg>
+    </div>
+    <p class="note rv" style="--i:5">湿糊用约 <b style="color:#a4362a">60℃</b> 温水；超过 65℃，布料过透，下一步上色就会发花。</p>
+  </section>
+
+  <!-- ======================= 11 两大流派 ======================= -->
+  <section class="pg" id="p11" data-nav="1">
+    <header class="hd rv" style="--i:0">
+      <span class="hd-num">拾</span>
+      <span class="hd-line"></span>
+      <span class="hd-kicker">绘 · 二派 · STEP 08</span>
+    </header>
+    <h2 class="h1 rv" style="--i:1">同一只蝶，两种画法</h2>
+    <p class="lead rv" style="--i:2">向左拖，看老潍县城派的工笔；向右拖，看杨家埠的“会飞的年画”。</p>
+
+    <div class="compare rv" style="--i:3" id="compare">
+      <div class="layer" aria-hidden="true">
+        <svg viewBox="185 195 530 430" preserveAspectRatio="xMidYMid meet">
+          <g transform="translate(0,0)">
+            <g stroke="#1c1a17" stroke-width="4.4" fill="#a4362a">
+              <path d="M436 352 C400 300 340 250 280 236 C238 226 214 262 236 300 C258 338 330 366 436 386 Z"/>
+              <path d="M436 406 C382 430 320 476 300 528 C288 560 322 586 352 566 C390 540 424 486 436 442 Z"/>
+            </g>
+            <g transform="translate(900,0) scale(-1,1)" stroke="#1c1a17" stroke-width="4.4" fill="#a4362a">
+              <path d="M436 352 C400 300 340 250 280 236 C238 226 214 262 236 300 C258 338 330 366 436 386 Z"/>
+              <path d="M436 406 C382 430 320 476 300 528 C288 560 322 586 352 566 C390 540 424 486 436 442 Z"/>
+            </g>
+            <g fill="#c19441" opacity=".95">
+              <circle cx="330" cy="300" r="26"/><circle cx="570" cy="300" r="26"/>
+              <circle cx="352" cy="512" r="20"/><circle cx="548" cy="512" r="20"/>
+            </g>
+            <g stroke="#1c1a17" stroke-width="2.4" fill="none">
+              <path d="M300 268 C320 290 340 306 360 318"/><path d="M600 268 C580 290 560 306 540 318"/>
+              <path d="M330 486 C350 476 370 470 392 466"/><path d="M570 486 C550 476 530 470 508 466"/>
+            </g>
+            <g fill="#33575d">
+              <ellipse cx="450" cy="382" rx="15" ry="74"/>
+              <circle cx="450" cy="300" r="17"/>
+            </g>
+            <g stroke="#1c1a17" stroke-width="2.6" fill="none">
+              <path d="M440 286 C420 258 396 244 372 238"/><path d="M460 286 C480 258 504 244 528 238"/>
+              <path d="M372 238 l-12 -8 M528 238 l12 -8"/>
+            </g>
+            <g fill="#a4362a"><circle cx="424" cy="296" r="3.4"/><circle cx="476" cy="296" r="3.4"/></g>
+          </g>
+        </svg>
+      </div>
+
+      <div class="layer top" id="cmpTop">
+        <svg viewBox="185 195 530 430" preserveAspectRatio="xMidYMid meet">
+          <g stroke="#3b4a47" stroke-width="1.3" fill="rgba(51,87,93,.10)">
+            <path d="M436 352 C400 300 340 250 280 236 C238 226 214 262 236 300 C258 338 330 366 436 386 Z"/>
+            <path d="M436 406 C382 430 320 476 300 528 C288 560 322 586 352 566 C390 540 424 486 436 442 Z"/>
+          </g>
+          <g transform="translate(900,0) scale(-1,1)" stroke="#3b4a47" stroke-width="1.3" fill="rgba(51,87,93,.10)">
+            <path d="M436 352 C400 300 340 250 280 236 C238 226 214 262 236 300 C258 338 330 366 436 386 Z"/>
+            <path d="M436 406 C382 430 320 476 300 528 C288 560 322 586 352 566 C390 540 424 486 436 442 Z"/>
+          </g>
+          <g stroke="#3b4a47" stroke-width="1" fill="none" opacity=".85">
+            <path d="M300 268 C320 292 342 308 366 320"/><path d="M600 268 C580 292 558 308 534 320"/>
+            <path d="M318 500 C344 486 370 478 396 472"/><path d="M582 500 C556 486 530 478 504 472"/>
+            <path d="M262 268 C276 288 296 304 316 314"/><path d="M638 268 C624 288 604 304 584 314"/>
+          </g>
+          <g stroke="#3b4a47" stroke-width="1" fill="rgba(193,148,65,.16)">
+            <circle cx="336" cy="306" r="24"/><circle cx="564" cy="306" r="24"/>
+            <circle cx="356" cy="508" r="18"/><circle cx="544" cy="508" r="18"/>
+          </g>
+          <g stroke="#3b4a47" stroke-width="1" fill="none">
+            <ellipse cx="450" cy="382" rx="13" ry="72"/>
+            <circle cx="450" cy="300" r="15"/>
+            <path d="M440 287 C420 259 396 245 372 239"/><path d="M460 287 C480 259 504 245 528 239"/>
+          </g>
+          <g fill="#3b4a47"><circle cx="424" cy="296" r="2.6"/><circle cx="476" cy="296" r="2.6"/></g>
+        </svg>
+      </div>
+
+      <div class="divider" id="cmpDiv"></div>
+      <div class="handle" id="cmpHandle">‹ ›</div>
+      <span class="cmp-tag l">城派 · 工笔雅致</span>
+      <span class="cmp-tag r">杨家埠 · 年画浓艳</span>
+    </div>
+    <p class="note rv" style="--i:4">同一形制、同一构图，差的只是笔法与色相——“放到天空是漂亮的风筝，挂在墙上是一幅美丽的年画”。</p>
+  </section>
+
+  <!-- ======================= 12 纹样 ======================= -->
+  <section class="pg" id="p12" data-nav="1">
+    <header class="hd rv" style="--i:0">
+      <span class="hd-num">拾壹</span>
+      <span class="hd-line"></span>
+      <span class="hd-kicker">绘 · 纹样 · STEP 09</span>
+    </header>
+    <h2 class="h1 rv" style="--i:1">选一枚吉祥纹</h2>
+    <p class="lead rv" style="--i:2">以<b>红、黄、蓝</b>为基础色，少色、块色、重笔浓抹。图案多为对称——所以艺人先绘后糊，才画得齐。</p>
+
+    <div class="art-wrap rv" style="--i:3" id="kiteArtWrap">
+      <svg id="kiteArt" viewBox="128 28 444 360" preserveAspectRatio="xMidYMid meet" style="color:#a4362a">
+        <g transform="translate(150,20)">
+          <g filter="url(#rough)">
+            <use href="#swallow" fill="#f8f1e1" stroke="#1c1a17" stroke-width="3.2"/>
+          </g>
+          <g stroke="#1c1a17" stroke-width="2" fill="none" opacity=".7">
+            <path d="M200 46 V298"/>
+          </g>
+          <use href="#swallow-line" stroke="#3d3833" opacity=".8"/>
+          <path d="M158 252 C182 266 218 266 242 252" stroke="#33575d" stroke-width="3" fill="none" opacity=".35"/>
+          <use id="motifL" href="#m-bat" transform="translate(94,131) scale(.7)" fill="currentColor"/>
+          <use id="motifR" href="#m-bat" transform="translate(306,131) scale(-.7,.7)" fill="currentColor"/>
+        </g>
+      </svg>
+    </div>
+
+    <div class="motif-row rv" style="--i:4" id="motifRow">
+      <button class="motif-btn on" data-m="bat"><svg viewBox="-50 -50 100 100"><use href="#m-bat" fill="currentColor"/></svg><span>蝠</span></button>
+      <button class="motif-btn" data-m="fish"><svg viewBox="-50 -50 100 100"><use href="#m-fish" fill="currentColor"/></svg><span>鱼</span></button>
+      <button class="motif-btn" data-m="butterfly"><svg viewBox="-50 -50 100 100"><use href="#m-butterfly" fill="currentColor"/></svg><span>蝶</span></button>
+      <button class="motif-btn" data-m="gourd"><svg viewBox="-50 -50 100 100"><use href="#m-gourd" fill="currentColor"/></svg><span>葫芦</span></button>
+      <button class="motif-btn" data-m="bagua"><svg viewBox="-50 -50 100 100"><use href="#m-bagua" fill="none" stroke="currentColor"/></svg><span>八卦</span></button>
+    </div>
+
+    <div class="sw-row rv" style="--i:5">
+      <span class="micro">主色</span>
+      <button class="sw on" data-c="#a4362a" style="background:#a4362a" aria-label="朱砂红"></button>
+      <button class="sw" data-c="#c19441" style="background:#c19441" aria-label="藤黄"></button>
+      <button class="sw" data-c="#33575d" style="background:#33575d" aria-label="花青"></button>
+      <span style="flex:1"></span>
+      <span class="motif-name" id="motifName">蝠</span>
+      <span class="motif-say" id="motifSay">福</span>
+    </div>
+  </section>
+
+  <!-- ======================= 13 提线 ======================= -->
+  <section class="pg" id="p13" data-nav="1">
+    <header class="hd rv" style="--i:0">
+      <span class="hd-num">拾贰</span>
+      <span class="hd-line"></span>
+      <span class="hd-kicker">放 · 提线 · STEP 10</span>
+    </header>
+    <h2 class="h1 rv" style="--i:1">把重心拴对</h2>
+    <p class="lead rv" style="--i:2">扎制要领里有一句“<b>重心拴线</b>”。三根提线交汇的点，决定风筝迎风的仰角。</p>
+
+    <div class="line-stage rv" style="--i:3" id="lineStage">
+      <svg viewBox="170 40 560 700" preserveAspectRatio="xMidYMid meet">
+        <path d="M450 60 V660" stroke="rgba(28,26,23,.14)" stroke-width="1" stroke-dasharray="8 10"/>
+        <g id="tiltKite">
+          <g transform="translate(450,300)">
+            <g transform="translate(-200,-190)">
+              <use href="#swallow" fill="#f7f0e1" stroke="#1c1a17" stroke-width="3.2" filter="url(#rough)"/>
+              <use href="#swallow-line" stroke="#3d3833" opacity=".7"/>
+              <g fill="#a4362a"><circle cx="186" cy="50" r="5"/><circle cx="214" cy="50" r="5"/></g>
+              <path d="M158 252 C182 266 218 266 242 252" stroke="#a4362a" stroke-width="3.4" fill="none" opacity=".45"/>
+              <g stroke="#a4362a" stroke-width="2.6" fill="none" opacity=".7">
+                <path d="M138 150 C168 176 176 198 172 224"/>
+                <path d="M262 150 C232 176 224 198 228 224"/>
+              </g>
+            </g>
+          </g>
+          <path id="tieL" d="M450 300 L380 300" stroke="#1c1a17" stroke-width="1.4" fill="none"/>
+          <path id="tieR" d="M450 300 L520 300" stroke="#1c1a17" stroke-width="1.4" fill="none"/>
+        </g>
+        <path id="mainLine" d="M450 300 C430 420 380 540 250 660" stroke="rgba(28,26,23,.55)" stroke-width="1.6" fill="none"/>
+        <g transform="translate(250,660)">
+          <circle r="26" fill="none" stroke="#4a443c" stroke-width="2"/>
+          <path d="M-18 -12 L18 12 M-18 12 L18 -12" stroke="#4a443c" stroke-width="1.6"/>
+        </g>
+        <text x="250" y="712" font-size="17" fill="#7b7264" text-anchor="middle" letter-spacing="3">线桄子</text>
+        <g id="cgLine" stroke="#6f8862" stroke-width="1" stroke-dasharray="4 6" opacity=".6">
+          <path id="cgPath" d="M450 240 V660"/>
+        </g>
+      </svg>
+      <div class="knot2" id="knot2"></div>
+    </div>
+
+    <div class="tilt-read rv" style="--i:4">
+      <span>迎风仰角</span><b id="tiltVal">28°</b>
+    </div>
+  </section>
+
+  <!-- ======================= 14 风级 ======================= -->
+  <section class="pg" id="p14" data-nav="1">
+    <header class="hd rv" style="--i:0">
+      <span class="hd-num">拾叁</span>
+      <span class="hd-line"></span>
+      <span class="hd-kicker">放 · 风级 · STEP 11</span>
+    </header>
+    <h2 class="h1 rv" style="--i:1">一级风起飞<br>五级风不折</h2>
+    <p class="lead rv" style="--i:2">这是杨红卫风筝的手艺标准。风从一级试到五级，看它起、稳、紧、劲、不折。</p>
+
+    <div class="wind-stage rv" style="--i:3">
+      <svg viewBox="0 0 900 520" preserveAspectRatio="xMidYMid meet">
+        <g stroke="rgba(28,26,23,.16)" stroke-width="1.4" fill="none">
+          <path d="M60 460 q80 -16 160 0 t160 0 t160 0 t160 0"/>
+          <path d="M120 486 q60 -12 120 0 t120 0"/>
+        </g>
+        <g stroke="rgba(28,26,23,.2)" stroke-width="1.6" fill="none">
+          <path id="windLine1" d="M64 120 C200 100 320 140 440 118"/>
+          <path id="windLine2" d="M64 170 C220 150 340 192 470 166"/>
+          <path id="windLine3" d="M120 220 C260 202 380 240 500 216"/>
+        </g>
+        <g id="flyKite" style="transform-box:fill-box;transform-origin:center">
+          <g transform="translate(450,250) rotate(-6)">
+            <g transform="translate(-210,-194) scale(1.05)">
+              <use href="#swallow" fill="#f8f1e1" stroke="#1c1a17" stroke-width="4"/>
+              <use href="#swallow-line" stroke="#3d3833" opacity=".65"/>
+              <g fill="#a4362a"><circle cx="186" cy="50" r="5.4"/><circle cx="214" cy="50" r="5.4"/></g>
+              <path d="M158 252 C182 266 218 266 242 252" stroke="#a4362a" stroke-width="4" fill="none" opacity=".45"/>
+              <g stroke="#a4362a" stroke-width="4" fill="none" opacity=".8">
+                <path d="M138 150 C168 176 176 198 172 224"/>
+                <path d="M262 150 C232 176 224 198 228 224"/>
+              </g>
+            </g>
+            <g id="ribbon">
+              <path d="M-40 174 C-10 204 10 234 0 296" stroke="#33575d" stroke-width="5" fill="none" opacity=".7"/>
+              <path d="M40 174 C10 204 -10 234 0 296" stroke="#a4362a" stroke-width="5" fill="none" opacity=".7"/>
+            </g>
+          </g>
+        </g>
+      </svg>
+    </div>
+
+    <div class="wind-row rv" style="--i:4" id="windRow">
+      <button class="wind-btn on" data-w="1"><b>一</b><span>微风</span></button>
+      <button class="wind-btn" data-w="2"><b>二</b><span>轻风</span></button>
+      <button class="wind-btn" data-w="3"><b>三</b><span>和风</span></button>
+      <button class="wind-btn" data-w="4"><b>四</b><span>劲风</span></button>
+      <button class="wind-btn" data-w="5"><b>五</b><span>强风</span></button>
+    </div>
+    <p class="wind-note rv" style="--i:5" id="windNote"><b>一级风</b>：轻，能起飞。竹条均匀、骨架周正，才吃得住宅的风。</p>
+    <div class="ach rv" style="--i:6" id="ach"><span class="seal sm">鸢</span><span>解锁 · 一级风起飞，五级风不折</span></div>
+  </section>
+
+  <!-- ======================= 15 五类 ======================= -->
+  <section class="pg" id="p15" data-nav="1">
+    <header class="hd rv" style="--i:0">
+      <span class="hd-num">拾肆</span>
+      <span class="hd-line"></span>
+      <span class="hd-kicker">形制 · FIVE TYPES</span>
+    </header>
+    <h2 class="h1 rv" style="--i:1">五种骨相</h2>
+
+    <div class="type-tabs rv" style="--i:2" id="typeTabs">
+      <button class="on" data-t="0">硬翅</button>
+      <button data-t="1">软翅</button>
+      <button data-t="2">板式</button>
+      <button data-t="3">立体</button>
+      <button data-t="4">串式</button>
+    </div>
+
+    <div class="type-art rv" style="--i:3" id="typeArt">
+      <svg viewBox="0 0 900 640" preserveAspectRatio="xMidYMid meet">
+        <g class="tg on" data-t="0">
+          <g transform="translate(450,296) scale(1.55) translate(-200,-190)">
+            <use href="#swallow" fill="#f8f1e1" stroke="#1c1a17" stroke-width="2.6"/>
+            <use href="#swallow-line" stroke="#3d3833" opacity=".7"/>
+            <g fill="#a4362a"><circle cx="186" cy="46" r="5"/><circle cx="214" cy="46" r="5"/></g>
+            <path d="M156 252 C182 268 218 268 244 252" stroke="#a4362a" stroke-width="3.4" fill="none" opacity=".42"/>
+            <g stroke="#a4362a" stroke-width="2.2" fill="none">
+              <path d="M120 132 C160 170 176 210 170 232"/>
+              <path d="M280 132 C240 170 224 210 230 232"/>
+            </g>
+            <g stroke="#33575d" stroke-width="1.4" fill="none" stroke-dasharray="5 6" opacity=".85">
+              <path d="M112 120 C170 154 200 190 200 236"/>
+              <path d="M288 120 C230 154 200 190 200 236"/>
+            </g>
+            <text x="200" y="120" font-size="12" fill="#33575d" text-anchor="middle" letter-spacing="1">风兜</text>
+          </g>
+          <text x="450" y="626" font-size="26" fill="#7b7264" text-anchor="middle" letter-spacing="6">上下两根主翅条 · 中间凹成通风道</text>
+        </g>
+
+        <g class="tg" data-t="1">
+          <g transform="translate(450,300)">
+            <path d="M-40 -110 C-120 -150 -250 -120 -290 -40 C-320 20 -270 60 -200 40 C-140 24 -90 -20 -50 -60 Z"
+              fill="#f8f1e1" stroke="#1c1a17" stroke-width="3"/>
+            <path d="M40 -110 C120 -150 250 -120 290 -40 C320 20 270 60 200 40 C140 24 90 -20 50 -60 Z"
+              fill="#f8f1e1" stroke="#1c1a17" stroke-width="3"/>
+            <path d="M-30 10 C-90 60 -170 120 -230 150 C-280 176 -300 140 -270 110 C-230 76 -140 34 -40 6 Z"
+              fill="#f8f1e1" stroke="#1c1a17" stroke-width="3"/>
+            <path d="M30 10 C90 60 170 120 230 150 C280 176 300 140 270 110 C230 76 140 34 40 6 Z"
+              fill="#f8f1e1" stroke="#1c1a17" stroke-width="3"/>
+            <ellipse cx="0" cy="0" rx="26" ry="86" fill="#f8f1e1" stroke="#1c1a17" stroke-width="3"/>
+            <g stroke="#a4362a" stroke-width="4" fill="none" stroke-linecap="round">
+              <path d="M-30 -96 L-250 -46"/><path d="M30 -96 L250 -46"/>
+            </g>
+            <g stroke="#6f8862" stroke-width="2" fill="none" stroke-dasharray="6 7">
+              <path d="M-300 -20 C-240 60 -140 110 -60 120"/>
+              <path d="M300 -20 C240 60 140 110 60 120"/>
+            </g>
+            <path d="M0 -96 C-4 -130 -20 -150 -40 -160 M0 -96 C4 -130 20 -150 40 -160" stroke="#1c1a17" stroke-width="2" fill="none"/>
+          </g>
+          <text x="450" y="632" font-size="26" fill="#7b7264" text-anchor="middle" letter-spacing="6">一根主翅条 · 翅下端为软性</text>
+        </g>
+
+        <g class="tg" data-t="2">
+          <g transform="translate(450,270)">
+            <path d="M0 -190 L134 -134 L190 0 L134 134 L0 190 L-134 134 L-190 0 L-134 -134 Z"
+              fill="#f8f1e1" stroke="#1c1a17" stroke-width="3.4"/>
+            <circle cx="0" cy="0" r="70" fill="none" stroke="#1c1a17" stroke-width="2.2"/>
+            <path d="M0 -70 A70 70 0 0 1 0 70 A34 34 0 0 1 0 2 A34 34 0 0 0 0 -70 Z" fill="#1c1a17" opacity=".75"/>
+            <g stroke="#a4362a" stroke-width="3" fill="none">
+              <path d="M-70 -120 H70"/><path d="M-100 -96 H100"/>
+            </g>
+            <g stroke="#33575d" stroke-width="3" fill="none">
+              <path d="M-70 120 H70"/><path d="M-100 96 H100"/>
+            </g>
+          </g>
+          <g stroke="#a4362a" stroke-width="3" fill="none" opacity=".85">
+            <path d="M300 430 C280 500 300 550 330 590"/>
+            <path d="M600 430 C620 500 600 550 570 590"/>
+          </g>
+          <text x="450" y="632" font-size="26" fill="#7b7264" text-anchor="middle" letter-spacing="6">平面升力 · 须系飘带配重</text>
+        </g>
+
+        <g class="tg" data-t="3">
+          <g transform="translate(450,300)">
+            <ellipse cx="0" cy="-150" rx="120" ry="30" fill="#f8f1e1" stroke="#1c1a17" stroke-width="3"/>
+            <path d="M-120 -150 V130 C-120 160 120 160 120 130 V-150" fill="#f8f1e1" stroke="#1c1a17" stroke-width="3"/>
+            <ellipse cx="0" cy="130" rx="120" ry="30" fill="none" stroke="#1c1a17" stroke-width="3"/>
+            <g stroke="#a4362a" stroke-width="2" fill="none" opacity=".8">
+              <path d="M-120 -150 V130"/><path d="M-60 -168 V148"/><path d="M0 -180 V158"/><path d="M60 -168 V148"/><path d="M120 -150 V130"/>
+            </g>
+            <g stroke="#1c1a17" stroke-width="1.6" fill="none" opacity=".5">
+              <path d="M-120 -60 C-60 -40 60 -40 120 -60"/><path d="M-120 40 C-60 60 60 60 120 40"/>
+            </g>
+            <path d="M0 -180 V-230" stroke="#1c1a17" stroke-width="2"/>
+            <circle cx="0" cy="-238" r="5" fill="#a4362a"/>
+          </g>
+          <text x="450" y="632" font-size="26" fill="#7b7264" text-anchor="middle" letter-spacing="6">筒形受风 · 造型即卖点</text>
+        </g>
+
+        <g class="tg" data-t="4">
+          <g transform="translate(450,240)">
+            <g transform="translate(0,-120)">
+              <circle r="64" fill="#f8f1e1" stroke="#1c1a17" stroke-width="3.2"/>
+              <path d="M-40 -50 C-60 -80 -40 -104 0 -104 C40 -104 60 -80 40 -50" fill="none" stroke="#1c1a17" stroke-width="2.4"/>
+              <circle cx="-22" cy="-14" r="7" fill="#a4362a"/><circle cx="22" cy="-14" r="7" fill="#a4362a"/>
+              <path d="M-26 22 C-10 34 10 34 26 22" fill="none" stroke="#1c1a17" stroke-width="2.4"/>
+              <path d="M-14 34 C-30 60 -46 76 -60 92" stroke="#1c1a17" stroke-width="2" fill="none"/>
+              <path d="M14 34 C30 60 46 76 60 92" stroke="#1c1a17" stroke-width="2" fill="none"/>
+            </g>
+            <g stroke="#1c1a17" stroke-width="2" fill="none">
+              <path d="M0 -50 V230"/>
+            </g>
+            <g fill="#f8f1e1" stroke="#1c1a17" stroke-width="2.2">
+              <ellipse cx="0" cy="-20" rx="34" ry="22"/>
+              <ellipse cx="0" cy="40" rx="34" ry="22"/>
+              <ellipse cx="0" cy="100" rx="34" ry="22"/>
+              <ellipse cx="0" cy="160" rx="34" ry="22"/>
+              <ellipse cx="0" cy="220" rx="34" ry="22"/>
+            </g>
+            <g stroke="#a4362a" stroke-width="1.6" fill="none" opacity=".7">
+              <path d="M-34 -20 H34 M-34 40 H34 M-34 100 H34 M-34 160 H34 M-34 220 H34"/>
+            </g>
+          </g>
+          <text x="450" y="632" font-size="26" fill="#7b7264" text-anchor="middle" letter-spacing="6">多节串接 · 倒着放</text>
+        </g>
+      </svg>
+    </div>
+
+    <dl class="type-meta rv" style="--i:4" id="typeMeta">
+      <dt>结构</dt><dd id="tmS">翅膀由上下两根主翅条固定，两边高、中间凹，形成通风道</dd>
+      <dt>题材</dt><dd id="tmT">沙燕、工笔人物</dd>
+      <dt>放飞</dt><dd id="tmF">放飞性能好，最典型、最稳</dd>
+    </dl>
+  </section>
+
+<!-- ======================= 16 龙头蜈蚣 ======================= -->
+  <section class="pg" id="p16" data-nav="1">
+    <header class="hd rv" style="--i:0">
+      <span class="hd-num">拾伍</span>
+      <span class="hd-line"></span>
+      <span class="hd-kicker">奇 · 龙头蜈蚣</span>
+    </header>
+    <h2 class="h1 rv" style="--i:1">倒着放的那一只</h2>
+    <p class="lead rv" style="--i:2">潍坊风筝“以长串蜈蚣为最”，最长可达三百六十多米。它得<b>倒着放</b>：先放尾巴，再放腰身，最后把龙头拉起来。</p>
+
+    <div class="seg-row rv" style="--i:3" id="segRow">
+      <button class="seg-btn" data-s="0">先放 尾</button>
+      <button class="seg-btn" data-s="1">再放 腰</button>
+      <button class="seg-btn" data-s="2">最后 龙头</button>
+    </div>
+
+    <div class="dragon-stage rv" style="--i:4">
+      <svg viewBox="0 0 900 720" preserveAspectRatio="xMidYMid meet" id="dragonArt">
+        <path d="M700 190 C600 300 520 420 420 480 C330 532 250 560 150 600" stroke="rgba(28,26,23,.14)" stroke-width="1.4" fill="none" stroke-dasharray="7 9"/>
+
+        <g class="d-part" data-p="2" opacity=".22">
+          <g transform="translate(700,180)">
+            <!-- 颈：连向腰身 -->
+            <path d="M-34 34 C-60 62 -78 92 -96 122 L-68 136 C-50 108 -30 78 -10 52 Z"
+              fill="#f8f1e1" stroke="#1c1a17" stroke-width="2.8" stroke-linejoin="round"/>
+            <path d="M-52 74 C-64 92 -74 110 -84 124" fill="none" stroke="#a4362a" stroke-width="1.6" opacity=".5"/>
+            <!-- 双角（鹿角式，分叉） -->
+            <path d="M-42 -50 C-62 -66 -74 -88 -70 -110 C-60 -94 -46 -82 -28 -72 Z"
+              fill="#e8dcc4" stroke="#1c1a17" stroke-width="2.6" stroke-linejoin="round"/>
+            <path d="M42 -50 C62 -66 74 -88 70 -110 C60 -94 46 -82 28 -72 Z"
+              fill="#e8dcc4" stroke="#1c1a17" stroke-width="2.6" stroke-linejoin="round"/>
+            <path d="M-58 -78 L-76 -96 M58 -78 L76 -96" stroke="#1c1a17" stroke-width="2.4" stroke-linecap="round"/>
+            <!-- 头骨 -->
+            <path d="M-50 -40 C-46 -70 -18 -82 0 -82 C18 -82 46 -70 50 -40 C54 -14 36 12 0 26 C-36 12 -54 -14 -50 -40 Z"
+              fill="#f8f1e1" stroke="#1c1a17" stroke-width="3.2" stroke-linejoin="round"/>
+            <!-- 吻 -->
+            <path d="M-30 20 C-32 46 -18 60 0 60 C18 60 32 46 30 20 Z"
+              fill="#f8f1e1" stroke="#1c1a17" stroke-width="2.8" stroke-linejoin="round"/>
+            <!-- 眉（内低外高的锐角） -->
+            <path d="M-46 -32 C-38 -46 -18 -50 -6 -38" fill="none" stroke="#1c1a17" stroke-width="3.6" stroke-linecap="round"/>
+            <path d="M46 -32 C38 -46 18 -50 6 -38" fill="none" stroke="#1c1a17" stroke-width="3.6" stroke-linecap="round"/>
+            <!-- 眼 -->
+            <ellipse cx="-26" cy="-20" rx="13" ry="7" fill="#a4362a" transform="rotate(-14 -26 -20)"/>
+            <ellipse cx="26" cy="-20" rx="13" ry="7" fill="#a4362a" transform="rotate(14 26 -20)"/>
+            <circle cx="-28" cy="-21" r="3.4" fill="#1c1a17"/><circle cx="28" cy="-21" r="3.4" fill="#1c1a17"/>
+            <!-- 鼻梁与鼻息 -->
+            <path d="M0 -46 V22" stroke="#1c1a17" stroke-width="1.4" opacity=".35"/>
+            <circle cx="-9" cy="38" r="2.2" fill="#1c1a17"/><circle cx="9" cy="38" r="2.2" fill="#1c1a17"/>
+            <!-- 口与獠牙 -->
+            <path d="M-19 52 C-9 62 9 62 19 52" fill="none" stroke="#1c1a17" stroke-width="2.8" stroke-linecap="round"/>
+            <path d="M-17 52 l-3 13 l10 -5 Z M17 52 l3 13 l-10 -5 Z" fill="#f8f1e1" stroke="#1c1a17" stroke-width="2"/>
+            <!-- 龙须 -->
+            <path d="M-22 28 C-52 40 -82 36 -104 14" fill="none" stroke="#a4362a" stroke-width="2.6" stroke-linecap="round"/>
+            <path d="M22 28 C52 40 82 36 104 14" fill="none" stroke="#a4362a" stroke-width="2.6" stroke-linecap="round"/>
+            <path d="M-104 14 C-110 6 -112 -2 -110 -10 M104 14 C110 6 112 -2 110 -10" fill="none" stroke="#a4362a" stroke-width="2" opacity=".75"/>
+            <!-- 鬃 -->
+            <g stroke="#a4362a" stroke-width="2" fill="none" opacity=".65">
+              <path d="M-52 -6 C-74 4 -84 20 -82 40"/>
+              <path d="M52 -6 C74 4 84 20 82 40"/>
+              <path d="M-46 -34 C-68 -28 -80 -14 -84 2"/>
+              <path d="M46 -34 C68 -28 80 -14 84 2"/>
+            </g>
+          </g>
+        </g>
+
+        <g class="d-part" data-p="1" opacity=".22">
+          <!-- 串绳 -->
+          <path d="M688 244 C620 322 532 400 442 470 C356 532 250 578 176 604" fill="none"
+            stroke="#1c1a17" stroke-width="1.6" opacity=".28" stroke-dasharray="10 7"/>
+          <!-- 腰节：由近及远渐小 -->
+          <use href="#cc-seg" transform="translate(600,320) rotate(30) scale(1)"/>
+          <use href="#cc-seg" transform="translate(530,382) rotate(26) scale(.95)"/>
+          <use href="#cc-seg" transform="translate(458,440) rotate(21) scale(.9)"/>
+          <use href="#cc-seg" transform="translate(384,492) rotate(16) scale(.85)"/>
+          <!-- 三提线 -->
+          <g stroke="#a4362a" stroke-width="1.4" fill="none" opacity=".55">
+            <path d="M576 306 L554 362"/><path d="M512 372 L488 424"/><path d="M442 430 L418 476"/>
+          </g>
+        </g>
+
+        <g class="d-part" data-p="0" opacity=".22">
+          <use href="#cc-seg" transform="translate(306,540) rotate(11) scale(.8)"/>
+          <use href="#cc-seg" transform="translate(232,578) rotate(7) scale(.74)"/>
+          <!-- 尾：三缕飘带 -->
+          <path d="M186 600 C152 626 120 618 100 594 C126 586 156 586 186 592 Z" fill="#a4362a" stroke="#1c1a17" stroke-width="2.2"/>
+          <path d="M180 612 C150 646 118 650 96 636 C120 624 148 616 178 604 Z" fill="#c19441" stroke="#1c1a17" stroke-width="2"/>
+          <path d="M104 596 C82 604 66 620 58 642" stroke="#a4362a" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+          <path d="M96 636 C78 650 66 668 62 686" stroke="#c19441" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+        </g>
+
+        <g id="dragonOk" opacity="0">
+          <text x="450" y="690" font-size="20" fill="#6f8862" text-anchor="middle" letter-spacing="4">龙头拉起 · 全串受风</text>
+        </g>
+      </svg>
+    </div>
+
+    <dl class="type-meta rv" style="--i:5">
+      <dt>龙头</dt><dd>龙头骨架由一百五十余根竹条扎制，每根都要按图纸烤出弧度</dd>
+      <dt>极值</dt><dd>韩福龄扎过最长一只 120 米、240 节；“中华巨龙”全长 280 米</dd>
+    </dl>
+  </section>
+
+  <!-- ======================= 17 传承人 ======================= -->
+  <section class="pg" id="p17" data-nav="1">
+    <header class="hd rv" style="--i:0">
+      <span class="hd-num">拾陆</span>
+      <span class="hd-line"></span>
+      <span class="hd-kicker">人 · HAND</span>
+    </header>
+    <h2 class="h1 rv" style="--i:1">手上有数的人</h2>
+
+    <div class="people rv" style="--i:2" id="people">
+      <div class="person on">
+        <div class="person-hd"><span class="nm">韩福龄</span><span class="yr">1934 — 2022</span><span class="pl">第三批国家级</span></div>
+        <div class="person-bd"><p>潍坊奎文人，<b>七岁始学扎制</b>，后师从城派风筝大师胡景珠，从事风筝制作七十余年。在传统“劈脑”基础上创新“鼓脑”，使龙头更威武，被称为“潍坊城派蜈蚣”。扎过最长龙头蜈蚣 <b>120 米、240 节</b>，1985 年带至新加坡一飞成功。代表作《龙头蜈蚣》《仙鹤童子》《雄鹰》。</p></div>
+      </div>
+      <div class="person">
+        <div class="person-hd"><span class="nm">张效东</span><span class="yr">1949 —</span><span class="pl">第五批国家级</span></div>
+        <div class="person-bd"><p>潍坊寒亭区人，八岁随杨同科学艺。把声、光、电与齿轮机械原理用于立体风筝，是当地闻名的“风筝怪才”。为电影《封神》制作“玄鸟”道具，用竹条三千多米、历时两个多月。代表作《青蛙与螳螂》《翼龙》《猫与老鼠》。</p></div>
+      </div>
+      <div class="person">
+        <div class="person-hd"><span class="nm">杨红卫</span><span class="yr">1963 —</span><span class="pl">第六批国家级</span></div>
+        <div class="person-bd"><p>“杨氏风筝”第十五代传人，出身风筝世家，1982 年起师从祖父杨同科。技艺标准被概括为<b>“一级风起飞，五级风不折”</b>。大到 300 米巨型风筝，小到直径 2 厘米的微型风筝，均能平稳起飞。她说：“有手里这根线，风筝飞得再远，也能找到家。”</p></div>
+      </div>
+    </div>
+
+    <blockquote class="quote rv" style="--i:3">“一花独秀不是春，万紫千红春满园。在传授技艺方面，没有保守的必要。”<cite>——韩福龄（齐鲁晚报，2014-04-18）</cite></blockquote>
+
+    <p class="note rv" style="--i:4">轻触姓名，展开档案。以上信息均据公开报道整理。</p>
+  </section>
+
+  <!-- ======================= 18 世界风筝都 ======================= -->
+  <section class="pg" id="p18" data-nav="1">
+    <header class="hd rv" style="--i:0">
+      <span class="hd-num">拾柒</span>
+      <span class="hd-line"></span>
+      <span class="hd-kicker">城 · WEIFANG</span>
+    </header>
+    <h2 class="h1 rv" style="--i:1">一根线，牵了四十年</h2>
+
+    <div class="years rv" style="--i:2" id="years">
+      <div class="yr-item on" data-y="0"><i></i><b>1984</b><span>首届风筝会</span></div>
+      <div class="yr-item" data-y="1"><i></i><b>1988</b><span>世界风筝都</span></div>
+      <div class="yr-item" data-y="2"><i></i><b>1989</b><span>国际风联</span></div>
+      <div class="yr-item" data-y="3"><i></i><b>2026</b><span>第 43 届</span></div>
+    </div>
+    <p class="yr-detail rv" style="--i:3" id="yrDetail">4 月 1 日，首届潍坊国际风筝会开幕，11 个国家和地区、18 个团队、185 人参加。</p>
+
+    <div class="stats rv" style="--i:4">
+      <div class="stat"><b>700<small>多家</small></b><span>风筝企业及个体工商户（2024）</span></div>
+      <div class="stat"><b>8<small>万余人</small></b><span>从业人员（2024）</span></div>
+      <div class="stat"><b>1.2<small>亿只</small></b><span>年产量（2020）</span></div>
+      <div class="stat"><b>20<small>亿元</small></b><span>风筝及相关产业年产值</span></div>
+    </div>
+    <blockquote class="quote rv" style="--i:5">“潍坊风筝，从来不是博物馆里的标本。”<cite>——郭洪利（人民日报海外版，2025-03-03）</cite></blockquote>
+
+    <p class="note rv" style="--i:6;margin-top:18px">产品占国内市场份额 80% 以上、国际 85% 以上。</p>
+  </section>
+
+  <!-- ======================= 19 我的风筝 ======================= -->
+  <section class="pg" id="p19" data-nav="1">
+    <header class="hd rv" style="--i:0">
+      <span class="hd-num">拾捌</span>
+      <span class="hd-line"></span>
+      <span class="hd-kicker">成 · YOUR KITE</span>
+    </header>
+
+    <div class="card-wrap rv" style="--i:1">
+      <svg id="cardSvg" viewBox="0 0 720 1040" preserveAspectRatio="xMidYMid meet">
+        <rect width="720" height="1040" fill="#f3ebda"/>
+        <rect x="22" y="22" width="676" height="996" fill="none" stroke="#1c1a17" stroke-width="1" opacity=".38"/>
+        <rect x="30" y="30" width="660" height="980" fill="none" stroke="#1c1a17" stroke-width=".6" opacity=".18"/>
+
+        <text x="360" y="96" font-size="18" fill="#7b7264" text-anchor="middle" letter-spacing="6">潍坊风筝制作技艺 · Ⅷ-88</text>
+        <text x="360" y="172" font-size="52" fill="#1c1a17" text-anchor="middle" letter-spacing="10" font-family="Ma Shan Zheng, STKaiti, KaiTi, serif">我 的 纸 鸢</text>
+        <path d="M180 200 H540" stroke="#a4362a" stroke-width="1.2" opacity=".7"/>
+
+        <g id="cardKite" transform="translate(360,470) scale(.86) translate(-200,-190)" style="color:#a4362a">
+          <use href="#swallow" fill="#faf3e4" stroke="#1c1a17" stroke-width="3.4"/>
+          <use href="#swallow-line" stroke="#3d3833" opacity=".62"/>
+          <g stroke="#1c1a17" stroke-width="2" fill="none" opacity=".6">
+            <path d="M200 46 V298"/>
+          </g>
+          <g fill="#a4362a"><circle cx="186" cy="50" r="4.6"/><circle cx="214" cy="50" r="4.6"/></g>
+          <path d="M158 252 C182 266 218 266 242 252" stroke="#a4362a" stroke-width="3.6" fill="none" opacity=".42"/>
+          <use id="cardMotifL" href="#m-bat" transform="translate(94,131) scale(.7)" fill="currentColor"/>
+          <use id="cardMotifR" href="#m-bat" transform="translate(306,131) scale(-.7,.7)" fill="currentColor"/>
+        </g>
+
+        <text x="72" y="706" font-size="20" fill="#7b7264" letter-spacing="3">纹样</text>
+        <text x="196" y="706" font-size="24" fill="#1c1a17" letter-spacing="2" id="cardMotifTxt">蝠 · 福</text>
+        <text x="72" y="754" font-size="20" fill="#7b7264" letter-spacing="3">工序</text>
+        <text x="196" y="754" font-size="24" fill="#1c1a17" letter-spacing="2">三十六道 · 扎糊绘放</text>
+        <text x="72" y="802" font-size="20" fill="#7b7264" letter-spacing="3">形制</text>
+        <text x="196" y="802" font-size="24" fill="#1c1a17" letter-spacing="2">硬翅 · 沙燕</text>
+        <text x="72" y="850" font-size="20" fill="#7b7264" letter-spacing="3">编号</text>
+        <text x="196" y="850" font-size="24" fill="#1c1a17" letter-spacing="2" id="cardNo">WF-0000</text>
+
+        <path d="M72 884 H648" stroke="#1c1a17" stroke-width=".8" opacity=".22"/>
+        <text x="72" y="928" font-size="18" fill="#7b7264" letter-spacing="2">风筝制作技艺（潍坊风筝）· 第一批国家级非遗名录</text>
+        <text x="72" y="958" font-size="18" fill="#7b7264" letter-spacing="2">国家非遗编号 Ⅷ-88 · 保护单位 潍坊市寒亭区文化馆</text>
+
+        <g transform="translate(596,940)" style="transform-box:fill-box;transform-origin:center">
+          <g id="stamp" style="transform-box:fill-box;transform-origin:center">
+            <rect x="-46" y="-46" width="92" height="92" rx="4" fill="#a4362a" opacity=".92"/>
+            <rect x="-39" y="-39" width="78" height="78" rx="2" fill="none" stroke="#f4ecdb" stroke-width="1.6" opacity=".8"/>
+            <text x="0" y="16" font-size="40" fill="#f7efe0" text-anchor="middle" font-family="Ma Shan Zheng, STKaiti, KaiTi, serif">鸢</text>
+          </g>
+        </g>
+      </svg>
+    </div>
+
+    <div class="card-acts rv" style="--i:2">
+      <button class="btn ghost" id="btnStamp">盖 章</button>
+      <button class="btn ghost" id="btnSave">保存卡片</button>
+      <button class="btn solid" id="btnAgain">再扎一只</button>
+    </div>
+  </section>
+
+  <!-- ======================= 20 来源 ======================= -->
+  <section class="pg" id="p20" data-nav="1">
+    <header class="hd rv" style="--i:0">
+      <span class="hd-num">拾玖</span>
+      <span class="hd-line"></span>
+      <span class="hd-kicker">源 · SOURCES</span>
+    </header>
+    <h2 class="h2 rv" style="--i:1">本页所有事实，都可查证</h2>
+
+    <div class="src-list rv" style="--i:2">
+      <div class="src-item"><b>一</b><span>中国非物质文化遗产网 · 风筝制作技艺（潍坊风筝）<br><a href="https://www.ihchina.cn/project_details/14434/">ihchina.cn/project_details/14434</a></span></div>
+      <div class="src-item"><b>二</b><span>《第一批国家级非物质文化遗产名录》（国发〔2006〕18 号）<br><a href="https://www.gov.cn/gongbao/content/2006/content_334718.htm">gov.cn/gongbao/content/2006/content_334718</a></span></div>
+      <div class="src-item"><b>三</b><span>中国地情网《潍坊风筝》（扎糊绘放全文、口诀、糊法）<br><a href="http://diqing.difangzhi.cssn.cn/mfms/201801/t20180108_4341853.shtml">diqing.difangzhi.cssn.cn</a></span></div>
+      <div class="src-item"><b>四</b><span>光明网《双击666！他做的风筝竟引来了3只真的老鹰！》（《潍县志稿》、郑板桥诗）<br><a href="http://topics.gmw.cn/2017-12/11/content_27068037.htm">topics.gmw.cn/2017-12/11</a></span></div>
+      <div class="src-item"><b>五</b><span>人民日报海外版《千年纸鸢乘风起》（36 道工序、水煮竹材、60℃、毫米级对称）<br><a href="https://news.cctv.cn/2025/03/03/ARTI10tUXRQjRcQquRrYBmHV250303.shtml">news.cctv.cn/2025/03/03</a></span></div>
+      <div class="src-item"><b>六</b><span>潍坊市文化和旅游云《云游风筝博物馆（第三期）》（五大类、150 余根竹条、1.8×1.5cm）<br><a href="https://www.wfwhy.gov.cn/wlxx/706510470185029.shtml">wfwhy.gov.cn/wlxx/706510470185029</a></span></div>
+      <div class="src-item"><b>七</b><span>潍坊市奎文区人民政府《潍坊风筝：形式多样 传承千年的空中艺术》（串式倒放）<br><a href="https://www.kuiwen.gov.cn/120/63145/1914236517522477056.html">kuiwen.gov.cn</a></span></div>
+      <div class="src-item"><b>八</b><span>潍坊党史史志《潍坊风筝》（六大类结构定义）<br><a href="http://www.wfsq.gov.cn/91/2757223.html">wfsq.gov.cn/91/2757223</a></span></div>
+      <div class="src-item"><b>九</b><span>齐鲁文化（潍坊）生态保护区服务中心《守艺人》系列（韩福龄、张效东、杨红卫）<br><a href="https://ql.wfwhy.gov.cn/news/china/61">ql.wfwhy.gov.cn/news/china/61</a></span></div>
+      <div class="src-item"><b>十</b><span>潍坊市人民政府《潍坊国际风筝会 40 年“十件大事”评出》<br><a href="http://www.weifang.gov.cn/162/55385/1742818002568613888.html">weifang.gov.cn</a></span></div>
+      <div class="src-item"><b>十一</b><span>新华社（央视网）《千筝共舞 鸢联世界——第 43 届潍坊国际风筝会掠影》<br><a href="https://news.cctv.com/2026/04/19/ARTIStE5gX9WmjrX6qWaQef5260419.shtml">news.cctv.com/2026/04/19</a></span></div>
+      <div class="src-item"><b>十二</b><span>中国文化报《一根风筝线牵动万家欢》（金鱼寓意年年有余）<br><a href="http://www.mct.gov.cn/whzx/qgwhxxlb/sd/202502/t20250208_958287.htm">mct.gov.cn 2025-02-08</a></span></div>
+    </div>
+
+    <p class="colophon rv" style="--i:3">本 H5 为传统文化主题传播作品，内容据《潍坊风筝制作技艺传播知识库》编辑；工序、参数、引文均未改动。传说部分均标注“相传”。<br>图片未使用，全部图形为手绘矢量。</p>
+
+    <div class="card-acts rv" style="--i:4">
+      <button class="btn ghost" id="btnBackCover">回到封面</button>
+      <button class="btn solid" id="btnRestart">重头再走一遍</button>
+    </div>
+  </section>
+
+  <!-- 底部：完成本页任务后才出现「继续」 -->
+  <nav id="nav" class="hide">
+    <div class="adv-slot" id="advSlot">
+      <button class="adv hide" id="advBtn"><span>继续</span><i>→</i></button>
+      <p class="gate-hint" id="gateHint"></p>
+    </div>
+    <div id="prog">
+      <div class="segs" id="segs"></div>
+      <span id="pn"><b>01</b> / 20</span>
+    </div>
+  </nav>
+
+  <div class="toast" id="toast"></div>
+  <div id="wipe"></div>
+  <div id="drops"></div>
+</div>
+</div>
+
+<script>
+(function(){
+'use strict';
+
+/* ================= 工具 ================= */
+const $  = (s,r=document)=>r.querySelector(s);
+const $$ = (s,r=document)=>Array.prototype.slice.call(r.querySelectorAll(s));
+const clamp = (v,a,b)=>Math.min(b,Math.max(a,v));
+const lerp  = (a,b,t)=>a+(b-a)*t;
+const easeInOutCubic = t => t<0.5 ? 4*t*t*t : 1-Math.pow(-2*t+2,3)/2;
+const damp = (x0,x1,lambda,dt)=> x1+(x0-x1)*Math.exp(-lambda*dt);
+const isMobile = /iPhone|Android|iPad|iPod/i.test(navigator.userAgent);
+
+const app   = $('#app');
+const pages = $$('.pg');
+const TOTAL = pages.length;
+const state = { idx:0, mode:'idle', scale:1, motif:'bat', color:'#a4362a', windSeen:{} };
+
+/* ================= 适配 ================= */
+function fit(){
+  const vw = innerWidth, vh = innerHeight;
+  let W = 1080, H = 1920;
+  const ratio = vw/vh;
+  if(ratio < 0.5){ H = clamp(Math.round(W/ratio), 1920, 2160); }
+  app.style.width  = W+'px';
+  app.style.height = H+'px';
+  const s = Math.min(vw/W, vh/H);
+  app.style.transform = 'scale('+s+')';
+  state.scale = s;
+}
+addEventListener('resize', fit, {passive:true});
+addEventListener('orientationchange', ()=>setTimeout(fit,160));
+fit();
+
+/* ================= 进度 ================= */
+const segsEl = $('#segs');
+for(let i=0;i<36;i++) segsEl.appendChild(document.createElement('i'));
+function updateProg(){
+  const p = TOTAL>1 ? state.idx/(TOTAL-1) : 0;
+  const k = Math.round(p*36);
+  Array.prototype.forEach.call(segsEl.children,(el,i)=>{
+    el.className = i<k ? 'f' : (i===k && k<36 ? 'c' : '');
+  });
+  $('#pn').innerHTML = '<b>'+String(state.idx+1).padStart(2,'0')+'</b> / '+TOTAL;
+}
+
+/* ================= 墨迹转场 ================= */
+const wipe = $('#wipe');
+let pageInit = {};
+
+function show(n){
+  pages.forEach((p,i)=>p.classList.toggle('on', i===n));
+  state.idx = n;
+  $('#nav').classList.toggle('hide', n===0);
+  updateProg();
+  syncGate();
+  try{ history.replaceState(null,'','#p'+(n+1)); }catch(e){}
+  const l = $('#srcList'); if(l) l.scrollTop = 0;
+  if(pageInit[n]) pageInit[n]();
+}
+
+function go(n, opt){
+  opt = opt || {};
+  n = clamp(n, 0, TOTAL-1);
+  if(n===state.idx || state.mode!=='idle') return;
+  state.mode = 'transitioning';
+  const x = opt.x==null ? 540 : opt.x;
+  const y = opt.y==null ? 1500 : opt.y;
+  const R = Math.max(
+    Math.hypot(x,y), Math.hypot(1080-x,y),
+    Math.hypot(x,1920-y), Math.hypot(1080-x,1920-y)
+  ) + 100;
+  wipe.style.clipPath = 'circle(0px at '+x+'px '+y+'px)';
+  const t0 = performance.now(), DUR = 0.9;
+  let switched = false;
+  function frame(now){
+    const t = Math.min((now-t0)/1000/DUR, 1);
+    const e = t<0.5 ? easeInOutCubic(t*2) : easeInOutCubic((1-t)*2);
+    wipe.style.clipPath = 'circle('+(e*R)+'px at '+x+'px '+y+'px)';
+    if(t>=0.5 && !switched){ switched = true; show(n); }
+    if(t<1){ requestAnimationFrame(frame); }
+    else { wipe.style.clipPath='circle(0px at 50% 50%)'; state.mode='idle'; }
+  }
+  requestAnimationFrame(frame);
+}
+
+/* ================= 关卡：完成本页任务才可继续 ================= */
+const gateDone = {};
+const seenSet = new Set();
+function cn(k){ let n=0; seenSet.forEach(v=>{ if(v.indexOf(k+'|')===0) n++; }); return n; }
+
+const HINTS = ['','轻触时间轴，读一段源流','翻完四枚印，才知四艺','选一根能用的竹','落三刀，把竹破开',
+  '推到两条虚线之间，削匀','按住火焰，把竹条烤弯','拖动红点，让左右误差归零','三轮选料，都选对',
+  '两种糊法，都看一遍','拖动中线，比一比两派','选一枚纹样，再换一次色','拖动结点，把仰角拴对',
+  '风从一级试到五级','五类形制，都看一遍','先尾、再腰、后龙头','三位传承人，都翻开',
+  '四个年份，都读过','盖一枚印，或存下卡片',''];
+
+const CHECKS = {
+  1: ()=>cn('tl')>=1,
+  2: ()=>$$('.art.on').length>=4,
+  3: ()=>$$('.culm.ok').length>=1,
+  4: ()=>(($('#strikeNum')||{}).textContent||'').trim()==='3',
+  5: ()=>(($('#thinMsg')||{}).innerHTML||'').indexOf('均匀了')>-1,
+  6: ()=>!!$('#bendStage.ok'),
+  7: ()=>!!$('#errBox.good'),
+  8: ()=>$$('.mat.ok').length>=1,
+  9: ()=>cn('glue')>=2,
+  10:()=>cn('cmp')>=1,
+  11:()=>cn('motif')>=1 && cn('sw')>=1,
+  12:()=>cn('tilt')>=1,
+  13:()=>cn('wind')>=5,
+  14:()=>cn('type')>=5,
+  15:()=>cn('dragon')>=3,
+  16:()=>cn('person')>=3,
+  17:()=>cn('year')>=4,
+  18:()=>cn('card')>=1,
+  19:()=>true
+};
+
+let gateTimer = null;
+function syncGate(){
+  const i = state.idx, adv = $('#advBtn'), hint = $('#gateHint'), slot = $('#advSlot');
+  if(i===0 || i===TOTAL-1){ slot.style.visibility='hidden'; return; }
+  slot.style.visibility='visible';
+  const ok = !!gateDone[i] || (CHECKS[i] ? CHECKS[i]() : true);
+  if(ok) gateDone[i] = true;
+  adv.classList.toggle('hide', !ok);
+  hint.classList.toggle('hide', ok);
+  hint.innerHTML = HINTS[i] ? ('<b>·</b> '+HINTS[i]) : '';
+  clearTimeout(gateTimer);
+  if(!ok) gateTimer = setTimeout(syncGate, 700);
+}
+
+/* 统一收集交互信号 */
+function onInteract(e){
+  const t = e.target, i = state.idx;
+  const hit = (sel)=>t.closest && t.closest(sel);
+  if(i===1 && hit('.tl-item')) seenSet.add('tl|'+hit('.tl-item').textContent.slice(0,4));
+  if(i===9 && hit('#glueTabs button')) seenSet.add('glue|'+hit('#glueTabs button').dataset.g);
+  if(i===10 && hit('#compare')) seenSet.add('cmp|1');
+  if(i===11){ const m=hit('.motif-btn'), c=hit('.sw'); if(m) seenSet.add('motif|'+m.dataset.m); if(c) seenSet.add('sw|'+c.dataset.c); }
+  if(i===12 && hit('#knot2')) seenSet.add('tilt|'+Math.round(+($('#tiltVal').textContent)||0));
+  if(i===13 && hit('.wind-btn')) seenSet.add('wind|'+hit('.wind-btn').dataset.w);
+  if(i===14 && hit('#typeTabs button')) seenSet.add('type|'+hit('#typeTabs button').dataset.t);
+  if(i===15 && hit('.seg-btn')) seenSet.add('dragon|'+hit('.seg-btn').dataset.s);
+  if(i===16 && hit('.person')){ const nm=hit('.person').querySelector('.nm'); if(nm) seenSet.add('person|'+nm.textContent); }
+  if(i===17 && hit('.yr-item')) seenSet.add('year|'+hit('.yr-item').dataset.y);
+  if(i===18) seenSet.add('card|1');
+  syncGate();
+  setTimeout(syncGate, 90);
+}
+['pointerup','click','touchend'].forEach(ev=>app.addEventListener(ev, onInteract, true));
+
+$('#advBtn').addEventListener('click', ()=>{ go(state.idx+1,{x:540,y:1700}); });
+
+/* ================= 提示 ================= */
+let toastTimer=null;
+function toast(msg){
+  const t = $('#toast');
+  t.textContent = msg; t.classList.add('on');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(()=>t.classList.remove('on'), 2000);
+}
+
+/* ================= 指针 → SVG 坐标 ================= */
+function toSvg(svg, e){
+  const p = svg.createSVGPoint();
+  p.x = e.clientX; p.y = e.clientY;
+  const m = svg.getScreenCTM();
+  return m ? p.matrixTransform(m.inverse()) : {x:0,y:0};
+}
+
+/* ================= 封面 ================= */
+(function cover(){
+  const kite = $('#coverKite');
+  const ksvg = kite.querySelector('svg');
+  const sec  = $('#p1');
+  let dragging=false, sx=0, sy=0, moved=0;
+
+  kite.addEventListener('pointerdown', e=>{
+    dragging=true; sx=e.clientX; sy=e.clientY; moved=0;
+    ksvg.style.transition='none';
+    try{ kite.setPointerCapture(e.pointerId); }catch(err){}
+  });
+  kite.addEventListener('pointermove', e=>{
+    if(!dragging) return;
+    const dx=e.clientX-sx, dy=e.clientY-sy;
+    moved = Math.max(moved, Math.hypot(dx,dy));
+    const k = 0.55/state.scale;
+    ksvg.style.transform = 'translate('+(dx*k)+'px,'+(dy*k)+'px) rotate('+(dx*0.02)+'deg)';
+  });
+  function endDrag(){
+    if(!dragging) return;
+    dragging=false;
+    ksvg.style.transition='transform .9s cubic-bezier(.2,.78,.2,1)';
+    ksvg.style.transform='';
+    setTimeout(()=>{ ksvg.style.transition=''; }, 920);
+  }
+  kite.addEventListener('pointerup', endDrag);
+  kite.addEventListener('pointercancel', endDrag);
+
+  function gust(){
+    const g = $('#gust');
+    g.innerHTML=''; g.classList.add('on');
+    for(let i=0;i<20;i++){
+      const s=document.createElement('span');
+      s.style.left=(12+Math.random()*72)+'%';
+      s.style.top =(12+Math.random()*66)+'%';
+      s.style.width = s.style.height = (2+Math.random()*4)+'px';
+      g.appendChild(s);
+      const dx=(Math.random()-.5)*300, dy=(Math.random()-.5)*300;
+      requestAnimationFrame(()=>{
+        s.style.transition='transform '+(700+Math.random()*500)+'ms cubic-bezier(.2,.78,.2,1),opacity 1000ms';
+        s.style.transform='translate('+dx+'px,'+dy+'px)';
+        s.style.opacity='0';
+      });
+    }
+    setTimeout(()=>{ g.classList.remove('on'); g.innerHTML=''; }, 1400);
+  }
+
+  sec.addEventListener('pointerdown', e=>{
+    if(!e.target.closest('#coverKite')) moved = 0;
+  }, true);
+
+  sec.addEventListener('click', e=>{
+    if(moved>14) return;
+    if(e.target.closest('#nav')) return;
+    gust();
+    setTimeout(()=>go(1,{x:540,y:1500}), 380);
+  });
+})();
+
+/* ================= 02 时间轴 ================= */
+$$('#tl .tl-item').forEach(item=>{
+  item.addEventListener('click', ()=>{
+    $$('#tl .tl-item').forEach(o=>o.classList.toggle('on', o===item));
+  });
+});
+const legends = [
+  '“（墨子）费时三年，以木制木鸢，飞升天空”，三年而成，蜚一日而败。<cite>——《韩非子·外储说》</cite>',
+  '“公输子削竹木以为鹊，成而飞之，三日不下。”<cite>——《墨子·鲁问》</cite>'
+];
+$$('.legend-tabs button').forEach((b,i)=>{
+  b.addEventListener('click', ()=>{
+    $$('.legend-tabs button').forEach(o=>o.classList.toggle('on', o===b));
+    $('#legendBody').innerHTML = legends[i];
+  });
+});
+
+/* ================= 03 四艺 ================= */
+$$('#p3 .art').forEach(a=>{
+  a.addEventListener('click', ()=>a.classList.toggle('on'));
+});
+
+/* ================= 04 选竹 ================= */
+$$('#culms .culm').forEach(c=>{
+  c.addEventListener('click', ()=>{
+    if(c.dataset.ok==='1'){
+      $$('#culms .culm').forEach(o=>{ if(o!==c) o.classList.remove('ok'); });
+      c.classList.add('ok');
+      $('#culmMsg').innerHTML = '取这一根。<b>水煮两个时辰，焖半天</b>，再削。';
+    }else{
+      c.classList.remove('bad');
+      void c.offsetWidth;
+      c.classList.add('bad');
+      $('#culmMsg').textContent = '节短、丝多，一烤就歪。换一根。';
+      setTimeout(()=>c.classList.remove('bad'), 700);
+    }
+  });
+});
+
+/* ================= 05 破竹 ================= */
+(function split(){
+  let strikes = 0;
+  const art = $('#splitArt');
+  const blade = $('#blade');
+  const strips = $$('.strip');
+  const spreads = [0, 18, 46, 100];
+  function hit(){
+    if(strikes>=3) return;
+    strikes++;
+    blade.classList.remove('strike'); void blade.offsetWidth; blade.classList.add('strike');
+    const sp = spreads[strikes];
+    strips.forEach((g,i)=>{
+      g.style.transition='transform .8s cubic-bezier(.2,.78,.2,1)';
+      g.style.transform='translateX('+((i-1.5)*sp)+'px)';
+    });
+    $('#strikeNum').textContent = strikes;
+    const msgs = [
+      '一刀下去，先分两半。',
+      '再破一次，四开的纹路出来了。',
+      '成了。一根竹条，能削出四根。'
+    ];
+    $('#splitMsg').textContent = msgs[strikes-1];
+    if(strikes===3){
+      art.classList.add('done');
+      $('#culmTop').style.opacity='0';
+      $('#culmTop').style.transition='opacity .6s';
+    }
+  }
+  $('#splitHit').addEventListener('click', hit);
+  $('#splitHit').addEventListener('touchstart', e=>{ e.preventDefault(); hit(); }, {passive:false});
+})();
+
+/* ================= 06 削条 ================= */
+(function thin(){
+  const r = $('#thinRange'), rect = $('#stripRect'), g1=$('#stripGrain'), g2=$('#stripGrain2');
+  const msg = $('#thinMsg');
+  let passed = false;
+  function update(){
+    const v = +r.value;
+    const h = 20 + v*2.4;
+    const cy = 250;
+    rect.setAttribute('y', cy-h/2);
+    rect.setAttribute('height', h);
+    g1.setAttribute('d','M200 '+(cy-h/2+h*0.26)+' H850');
+    g2.setAttribute('d','M200 '+(cy-h/2+h*0.68)+' H850');
+    const pl = $('#plane');
+    if(pl) pl.setAttribute('transform','translate('+(150+(1-v/100)*300).toFixed(1)+',372) rotate(-3) scale(1.24)');
+    const d = Math.abs(h-134);
+    if(d <= 8){
+      msg.innerHTML = '均匀了。<b>竹条均匀</b>，才有左右对称的骨架。';
+      msg.style.color='#6f8862'; passed=true;
+    }else if(h>134){
+      msg.textContent='太厚。再推一刀。';
+      msg.style.color=''; passed=false;
+    }else{
+      msg.textContent='削过头了——太薄，受不住风。';
+      msg.style.color='#a4362a'; passed=false;
+    }
+  }
+  r.addEventListener('input', update);
+  update();
+})();
+
+/* ================= 07 烤弯 ================= */
+(function bend(){
+  const stage = $('#bendStage'), lamp = $('#lamp');
+  const strip = $('#bendStrip'), grain = $('#bendGrain');
+  const ring = $('#heatRing'), flame = $('#flame'), msg = $('#bendMsg');
+  let heat = 0, raf = null, holding = false, done = false, last = 0;
+
+  function draw(){
+    const cy = 520 - heat*450;
+    const d = 'M60 520 Q450 '+cy+' 840 520';
+    strip.setAttribute('d', d); grain.setAttribute('d', d);
+    ring.setAttribute('stroke-dashoffset', 792*(1-heat));
+    flame.setAttribute('transform','translate(450,600) scale('+(1+heat*0.22)+','+(1+heat*0.55)+') translate(-450,-600)');
+    flame.setAttribute('opacity', 0.72+heat*0.26);
+  }
+  function loop(now){
+    const dt = Math.min((now-last)/1000, 0.05); last = now;
+    if(holding && !done){
+      heat = clamp(heat + dt/1.15, 0, 1);
+      if(heat>=1){
+        done = true; heat=1; stage.classList.add('ok');
+        msg.innerHTML = '定型了。<b>竹条受热定型</b>，冷了会回弹——所以这一步最见功夫。';
+        msg.style.color = '#6f8862';
+      }
+    }else if(!holding && !done){
+      heat = Math.max(0, heat - dt*1.6);
+      if(heat===0 && msg.textContent.indexOf('回弹')<0){ /* noop */ }
+    }
+    draw();
+    if((holding && !done) || heat>0){ raf = requestAnimationFrame(loop); }
+    else { raf=null; }
+  }
+  function start(e){
+    e.preventDefault();
+    if(done) return;
+    holding = true; last = performance.now();
+    if(!raf) raf = requestAnimationFrame(loop);
+  }
+  function stop(){
+    if(!holding) return;
+    holding = false;
+    if(!done && heat>0.06){
+      msg.textContent='松手了，竹条冷下来就回弹——再按住，别停。';
+      msg.style.color='#a4362a';
+    }
+    if(!raf) { last=performance.now(); raf=requestAnimationFrame(loop); }
+  }
+  lamp.addEventListener('pointerdown', start);
+  lamp.addEventListener('pointerup', stop);
+  lamp.addEventListener('pointercancel', stop);
+  lamp.addEventListener('pointerleave', ()=>{ if(holding) stop(); });
+  draw();
+})();
+
+/* ================= 08 扎结 ================= */
+(function knotGame(){
+  const stage = $('#knotStage'), knot = $('#knot'), svg = stage.querySelector('svg');
+  const armL=$('#armL'), armR=$('#armR'), armL2=$('#armL2'), armR2=$('#armR2');
+  const dimL=$('#dimL'), dimR=$('#dimR'), dimLT=$('#dimLT'), dimRT=$('#dimRT');
+  const errVal=$('#errVal'), errBox=$('#errBox'), sym=$('#symMark');
+  let kx = 360; // 初始偏移
+  let locked = false;
+
+  function place(){
+    const m = svg.getScreenCTM(); if(!m) return;
+    const p = new DOMPoint(kx, 320).matrixTransform(m);
+    const r = stage.getBoundingClientRect();
+    knot.style.left = ((p.x-r.left)/state.scale)+'px';
+    knot.style.top  = ((p.y-r.top)/state.scale)+'px';
+  }
+  function render(){
+    const d1 = 'M'+kx+' 320 Q'+((kx+168)/2)+' 340 168 452';
+    const d2 = 'M'+kx+' 320 Q'+((kx+732)/2)+' 340 732 452';
+    armL.setAttribute('d',d1); armR.setAttribute('d',d2);
+    armL2.setAttribute('d',d1); armR2.setAttribute('d',d2);
+    dimL.setAttribute('d','M'+kx+' 508 H168');
+    dimR.setAttribute('d','M'+kx+' 508 H732');
+    const l = Math.round(kx-168), rr = Math.round(732-kx);
+    dimLT.textContent = l; dimRT.textContent = rr;
+    dimLT.setAttribute('x', (kx+168)/2);
+    dimRT.setAttribute('x', (kx+732)/2);
+
+    const off = Math.abs(kx-450);
+    const err = (off/90*5).toFixed(1);
+    errVal.textContent = '±'+err+' mm';
+    const good = off <= 14;
+    errBox.classList.toggle('good', good);
+    sym.setAttribute('opacity', good ? 1 : 0);
+    if(good && !locked){
+      locked = true;
+      errVal.textContent='±0.7 mm';
+      toast('骨架周正，左右对称。');
+    }
+    if(!good) locked = false;
+    place();
+  }
+
+  let dragging=false;
+  function setFromEvent(e){
+    const p = toSvg(svg,e);
+    kx = clamp(p.x, 450-90, 450+90);
+    render();
+  }
+  knot.addEventListener('pointerdown', e=>{
+    dragging=true; knot.setPointerCapture(e.pointerId); e.preventDefault();
+  });
+  knot.addEventListener('pointermove', e=>{ if(dragging) setFromEvent(e); });
+  knot.addEventListener('pointerup', ()=>{ dragging=false; });
+  knot.addEventListener('pointercancel', ()=>{ dragging=false; });
+
+  addEventListener('resize', place, {passive:true});
+  pageInit[7] = render;
+  render();
+})();
+
+/* ================= 09 选料 ================= */
+(function material(){
+  const rounds = [
+    {g:0,q:'糊一只蜻蜓，蒙面用什么？',a:'juan',why:'绢比纸透明度好，更像活蜻蜓的翅膀。'},
+    {g:1,q:'糊一只鹰，蒙面能用绢吗？',a:'pi',why:'绢受风就抖，不像在空中打旋的鹰——得用皮纸或托裱过的防风纸。'},
+    {g:2,q:'糊金鱼，尾部用什么？',a:'chou',why:'绸放飞时迎风抖动，形似鱼尾。'}
+  ];
+  let i = 0, busy=false;
+  const dots = $$('#matRound i'), grid = $('#matGrid'), q = $('#matQ');
+
+  function renderRound(){
+    const r = rounds[i];
+    q.textContent = r.q;
+    q.style.color='';
+    $$('.mg').forEach(g=>g.classList.toggle('on', +g.dataset.g===r.g));
+    $$('.mg').forEach(g=>{ g.style.display = (+g.dataset.g===r.g)?'':'none'; });
+    dots.forEach((d,k)=>{
+      d.className = k<i ? 'done' : (k===i ? 'on' : '');
+    });
+    $('#roundTxt').textContent = ['壹','贰','叁'][i] + ' / 叁';
+    $$('.mat').forEach(b=>{ b.classList.remove('ok','no'); b.disabled=false; });
+  }
+  grid.addEventListener('click', e=>{
+    const b = e.target.closest('.mat'); if(!b || busy) return;
+    const r = rounds[i];
+    const ok = b.dataset.m === r.a;
+    busy = true;
+    b.classList.add(ok?'ok':'no');
+    if(!ok){
+      const right = grid.querySelector('[data-m="'+r.a+'"]');
+      if(right) right.classList.add('ok');
+    }
+    q.innerHTML = ok
+      ? '<b style="color:#6f8862">对了。</b>' + r.why
+      : '<b style="color:#a4362a">不对。</b>' + r.why;
+    $$('.mat').forEach(x=>x.disabled=true);
+    setTimeout(()=>{
+      busy=false;
+      if(i<rounds.length-1){ i++; renderRound(); }
+      else{
+        q.innerHTML = '三只都糊对了。湿糊用约 <b style="color:#a4362a">60℃</b> 温水——超过 65℃，布透色花。';
+        dots.forEach(d=>d.className='done');
+        $('#roundTxt').textContent='叁 / 叁';
+      }
+    }, ok?1100:1700);
+  });
+  renderRound();
+  pageInit[8] = renderRound;
+})();
+
+/* ================= 10 糊法 ================= */
+$$('#glueTabs button').forEach(b=>{
+  b.addEventListener('click', ()=>{
+    $$('#glueTabs button').forEach(o=>o.classList.toggle('on', o===b));
+    $('#glueArt').dataset.mode = b.dataset.g;
+  });
+});
+
+/* ================= 11 对比 ================= */
+(function compare(){
+  const box = $('#compare'), top = $('#cmpTop'), div = $('#cmpDiv'), hd = $('#cmpHandle');
+  let dragging = false;
+  function set(x){
+    const p = clamp(x, 4, 96);
+    top.style.clipPath = 'inset(0 '+(100-p)+'% 0 0)';
+    div.style.left = p+'%'; hd.style.left = p+'%';
+  }
+  function fromEvent(e){
+    const r = box.getBoundingClientRect();
+    set((e.clientX-r.left)/r.width*100);
+  }
+  box.addEventListener('pointerdown', e=>{
+    dragging=true; box.setPointerCapture(e.pointerId); fromEvent(e); e.preventDefault();
+  });
+  box.addEventListener('pointermove', e=>{ if(dragging) fromEvent(e); });
+  box.addEventListener('pointerup', ()=>{ dragging=false; });
+  box.addEventListener('pointercancel', ()=>{ dragging=false; });
+  set(50);
+})();
+
+/* ================= 12 纹样 ================= */
+const motifData = {
+  bat:      {name:'蝠', desc:'福', href:'#m-bat'},
+  fish:     {name:'金鱼', desc:'年年有余', href:'#m-fish'},
+  butterfly:{name:'蝴蝶', desc:'幸福美满', href:'#m-butterfly'},
+  gourd:    {name:'葫芦', desc:'福禄', href:'#m-gourd'},
+  bagua:    {name:'八卦', desc:'吉庆', href:'#m-bagua'}
+};
+(function motif(){
+  const kite = $('#kiteArt');
+  function sync(){
+    const d = motifData[state.motif];
+    ['#motifL','#motifR'].forEach(sel=>{
+      const u = $(sel);
+      u.setAttribute('href', d.href);
+      u.setAttributeNS('http://www.w3.org/1999/xlink','xlink:href', d.href);
+    });
+    $('#motifName').textContent = d.name;
+    $('#motifSay').textContent = d.desc;
+    kite.style.color = state.color;
+    $$('#motifRow .motif-btn').forEach(b=>b.classList.toggle('on', b.dataset.m===state.motif));
+    $$('.sw').forEach(s=>s.classList.toggle('on', s.dataset.c===state.color));
+  }
+  $$('#motifRow .motif-btn').forEach(b=>{
+    b.addEventListener('click', ()=>{ state.motif=b.dataset.m; sync(); });
+  });
+  $$('.sw').forEach(s=>{
+    s.addEventListener('click', ()=>{ state.color=s.dataset.c; sync(); });
+  });
+  sync();
+  pageInit[11] = sync;
+})();
+
+/* ================= 13 提线 ================= */
+(function tieline(){
+  const stage = $('#lineStage'), knot = $('#knot2'), svg = stage.querySelector('svg');
+  const kite = $('#tiltKite'), mainLine = $('#mainLine'), tieL=$('#tieL'), tieR=$('#tieR');
+  const cg = $('#cgPath'), tiltVal = $('#tiltVal');
+  let y = 240, locked=false;
+
+  function place(){
+    const m = svg.getScreenCTM(); if(!m) return;
+    const p = new DOMPoint(450, y).matrixTransform(m);
+    const r = stage.getBoundingClientRect();
+    knot.style.left = ((p.x-r.left)/state.scale)+'px';
+    knot.style.top  = ((p.y-r.top)/state.scale)+'px';
+  }
+  function render(){
+    const tilt = (y-360)*0.055;
+    kite.setAttribute('transform','rotate('+tilt+' 450 300)');
+    tieL.setAttribute('d','M450 300 H380');
+    tieR.setAttribute('d','M450 300 H520');
+    mainLine.setAttribute('d','M450 '+y+' C430 '+(y+120)+' 380 540 250 660');
+    cg.setAttribute('d','M450 '+y+' V660');
+    const ang = Math.round(28 - (y-360)*0.07);
+    tiltVal.textContent = ang+'°';
+    tiltVal.style.color = Math.abs(y-360)<=24 ? '#6f8862' : '';
+    if(Math.abs(y-360)<=24 && !locked){
+      locked=true; toast('重心拴对了——仰角 '+ang+'°，稳。');
+    }
+    if(Math.abs(y-360)>24) locked=false;
+    place();
+  }
+  let dragging=false;
+  knot.addEventListener('pointerdown', e=>{ dragging=true; knot.setPointerCapture(e.pointerId); e.preventDefault(); });
+  knot.addEventListener('pointermove', e=>{
+    if(!dragging) return;
+    const p = toSvg(svg,e);
+    y = clamp(p.y, 200, 520);
+    render();
+  });
+  knot.addEventListener('pointerup', ()=>{ dragging=false; });
+  knot.addEventListener('pointercancel', ()=>{ dragging=false; });
+  addEventListener('resize', place, {passive:true});
+  pageInit[12] = render;
+  render();
+})();
+
+/* ================= 14 风级 ================= */
+(function wind(){
+  const notes = [
+    '<b>一级风</b>：轻，能起飞。竹条均匀、骨架周正，才吃得住宅的风。',
+    '<b>二级风</b>：稳。硬翅两侧的风兜开始吃风，一路往上爬。',
+    '<b>三级风</b>：线绷紧了。手腕能感觉到风在拉。',
+    '<b>四级风</b>：劲。串式得两人协作，一人托头，一人放线。',
+    '<b>五级风</b>：强。<b>五级风不折</b>——这是竹条粗细与受风面配比的分寸。'
+  ];
+  const trs = [
+    'translate(0px,20px) rotate(-2deg) scale(.94)',
+    'translate(0px,-6px) rotate(-5deg) scale(.98)',
+    'translate(6px,-34px) rotate(-8deg) scale(1)',
+    'translate(14px,-62px) rotate(-12deg) scale(1.02)',
+    'translate(20px,-92px) rotate(-16deg) scale(1.04)'
+  ];
+  const kite = $('#flyKite'), note = $('#windNote'), ach = $('#ach');
+  let seen = 0;
+  function setW(n){
+    $$('#windRow .wind-btn').forEach(b=>b.classList.toggle('on', +b.dataset.w===n));
+    kite.style.transform = trs[n-1];
+    note.innerHTML = notes[n-1];
+    if(!state.windSeen[n]){ state.windSeen[n]=1; seen++; }
+    if(seen>=5) ach.classList.add('on');
+  }
+  $$('#windRow .wind-btn').forEach(b=>{
+    b.addEventListener('click', ()=>setW(+b.dataset.w));
+  });
+  pageInit[13] = ()=>setW(1);
+  setW(1);
+})();
+
+/* ================= 15 五类 ================= */
+const typeInfo = [
+  ['翅膀由上下两根主翅条固定，两边高、中间凹，形成通风道（风兜）','沙燕、工笔人物（潍坊城派）','放飞性能好，最典型、最稳'],
+  ['翅由一根主翅条构成，翅膀下端为软性、无竹条','老鹰、蝴蝶、孔雀、蜻蜓、喜鹊','风从翅下逸出形成升力，空中“扇翅”如真鸟'],
+  ['竹条扎成平面，上糊绘好的丝绢；升力片边缘有骨架支撑','八卦、蝉、仕女、许仙游湖、昭君出塞','扎制简单、升力强，但须系飘带或穗子配重'],
+  ['由多层受风片或筒形连接，具明显圆柱／长方体结构','宫灯、花瓶、八仙葫芦（福禄寿喜）','造型即卖点，多为观赏型'],
+  ['数只相同或不同风筝用线串接','龙头蜈蚣、一百单八将、百蝶闹春','倒放：先尾、再腰、最后龙头，需多人协作']
+];
+$$('#typeTabs button').forEach(b=>{
+  b.addEventListener('click', ()=>{
+    const t = +b.dataset.t;
+    $$('#typeTabs button').forEach(o=>o.classList.toggle('on', o===b));
+    $$('#typeArt .tg').forEach(g=>g.classList.toggle('on', +g.dataset.t===t));
+    $('#tmS').textContent = typeInfo[t][0];
+    $('#tmT').textContent = typeInfo[t][1];
+    $('#tmF').textContent = typeInfo[t][2];
+  });
+});
+
+/* ================= 16 龙头蜈蚣 ================= */
+(function dragon(){
+  const order = ['先放 尾','再放 腰','最后 龙头'];
+  let step = 0;
+  const parts = $$('.d-part');
+  $$('#segRow .seg-btn').forEach((b,i)=>{
+    b.addEventListener('click', ()=>{
+      if(i!==step){
+        b.animate([{transform:'translateX(0)'},{transform:'translateX(-7px)'},{transform:'translateX(6px)'},{transform:'translateX(0)'}],{duration:320});
+        toast('倒着放：先尾，再腰，最后龙头。');
+        return;
+      }
+      b.classList.add('on'); b.disabled = true;
+      const p = parts.find(x=>+x.dataset.p===i);
+      if(p){ p.style.opacity='1'; }
+      step++;
+      if(step===1) toast('尾巴先起，吃住风。');
+      if(step===3){
+        $('#dragonOk').setAttribute('opacity','1');
+        toast('全串受风——这只“最”，靠的是人手。');
+      }
+    });
+  });
+})();
+
+/* ================= 17 传承人 ================= */
+$$('#people .person').forEach(p=>{
+  p.addEventListener('click', ()=>{
+    const on = p.classList.contains('on');
+    $$('#people .person').forEach(o=>o.classList.remove('on'));
+    if(!on) p.classList.add('on');
+  });
+});
+
+/* ================= 18 世界风筝都 ================= */
+const yrData = [
+  '4 月 1 日，首届潍坊国际风筝会开幕，11 个国家和地区、18 个团队、185 人参加。',
+  '第五届风筝会期间，13 个国家和地区风协代表一致推举潍坊为“世界风筝都”。',
+  '国际风筝联合会成立，总部设潍坊——首个总部设在地级市的国际体育组织，创会 16 个国家和地区。',
+  '4 月 18 日，第 43 届潍坊国际风筝会开幕，57 个国家和地区、260 支队伍参赛；开幕式“最大规模的风筝展示”获吉尼斯世界纪录认证。'
+];
+$$('#years .yr-item').forEach(item=>{
+  item.addEventListener('click', ()=>{
+    const i = +item.dataset.y;
+    $$('#years .yr-item').forEach(o=>o.classList.toggle('on', o===item));
+    $('#yrDetail').textContent = yrData[i];
+  });
+});
+
+/* ================= 19 我的风筝 ================= */
+(function card(){
+  const map = {bat:'蝠 · 福', fish:'金鱼 · 年年有余', butterfly:'蝴蝶 · 幸福美满', gourd:'葫芦 · 福禄', bagua:'八卦 · 吉庆'};
+  const no = 'WF-' + String(Math.floor(1000+Math.random()*8999));
+  function sync(){
+    const d = motifData[state.motif];
+    ['#cardMotifL','#cardMotifR'].forEach(sel=>{
+      const u=$(sel);
+      u.setAttribute('href', d.href);
+      u.setAttributeNS('http://www.w3.org/1999/xlink','xlink:href', d.href);
+    });
+    $('#cardKite').style.color = state.color;
+    $('#cardMotifTxt').textContent = map[state.motif] || d.name;
+    $('#cardNo').textContent = no;
+    $('#stamp').classList.remove('on');
+  }
+  $('#btnStamp').addEventListener('click', ()=>{
+    $('#stamp').classList.add('on');
+    toast('已盖印 · 潍坊风筝制作技艺');
+  });
+  $('#btnAgain').addEventListener('click', ()=>{
+    const keys = Object.keys(motifData);
+    state.motif = keys[Math.floor(Math.random()*keys.length)];
+    const cols = ['#a4362a','#c19441','#33575d'];
+    state.color = cols[Math.floor(Math.random()*cols.length)];
+    sync();
+    toast('换了一只：'+motifData[state.motif].name);
+  });
+  $('#btnSave').addEventListener('click', saveCard);
+
+  function saveCard(){
+    try{
+      const src = $('#cardSvg');
+      const clone = src.cloneNode(true);
+      clone.setAttribute('xmlns','http://www.w3.org/2000/svg');
+      clone.setAttribute('xmlns:xlink','http://www.w3.org/1999/xlink');
+      clone.setAttribute('font-family','Noto Serif SC, Songti SC, SimSun, serif');
+      const defs = document.querySelector('#defs defs').cloneNode(true);
+      clone.insertBefore(defs, clone.firstChild);
+      const str = new XMLSerializer().serializeToString(clone);
+      const img = new Image();
+      img.onload = function(){
+        const c = document.createElement('canvas');
+        c.width = 1440; c.height = 2080;
+        const ctx = c.getContext('2d');
+        ctx.fillStyle = '#f3ebda'; ctx.fillRect(0,0,c.width,c.height);
+        ctx.drawImage(img, 0, 0, c.width, c.height);
+        c.toBlob(function(b){
+          const a = document.createElement('a');
+          a.href = URL.createObjectURL(b);
+          a.download = '我的纸鸢.png';
+          document.body.appendChild(a); a.click(); a.remove();
+          setTimeout(()=>URL.revokeObjectURL(a.href), 4000);
+          toast('卡片已保存');
+        }, 'image/png');
+      };
+      img.onerror = function(){ toast('导出失败，截屏保存这张卡片'); };
+      img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(str);
+    }catch(err){ toast('导出失败，截屏保存这张卡片'); }
+  }
+  pageInit[18] = sync;
+  sync();
+})();
+
+/* ================= 20 尾页 ================= */
+$('#btnBackCover').addEventListener('click', ()=>go(0,{x:540,y:1400}));
+$('#btnRestart').addEventListener('click', ()=>{
+  state.windSeen = {}; $('#ach').classList.remove('on');
+  go(0,{x:540,y:1400});
+});
+
+/* ================= 启动 ================= */
+const hash = (location.hash||'').match(/#p(\d+)/);
+const startAt = hash ? clamp(+hash[1]-1, 0, TOTAL-1) : 0;
+show(startAt);
+updateProg();
+setTimeout(fit, 60);
+addEventListener('load', fit);
+
+})();
+</script>
+</body>
+</html>
+
+
+
+
+
+
+
+
+
+
+
+
+
