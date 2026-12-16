@@ -2082,20 +2082,31 @@ const pages = $$('.pg');
 const TOTAL = pages.length;
 const state = { idx:0, mode:'idle', scale:1, motif:'bat', color:'#a4362a', windSeen:{} };
 
-/* ================= 适配 ================= */
+/* ================= 适配（自适应页面大小） ================= */
+const DESIGN_W = 1080, DESIGN_H = 1920;
 function fit(){
-  const vw = innerWidth, vh = innerHeight;
-  let W = 1080, H = 1920;
-  const ratio = vw/vh;
-  if(ratio < 0.5){ H = clamp(Math.round(W/ratio), 1920, 2160); }
+  const vw = Math.max(1, innerWidth || 1), vh = Math.max(1, innerHeight || 1);
+  const ratio = vw / vh;
+  let W, H;
+  if(ratio <= DESIGN_W / DESIGN_H){
+    /* 竖长屏（全面屏手机等）：宽度锁定 1080，高度按屏幕比例拉长 → 整屏铺满、无黑边 */
+    W = DESIGN_W;
+    H = clamp(Math.round(W / ratio), DESIGN_H, 3200);
+  }else{
+    /* 宽屏（平板 / 横屏 / 电脑）：保持 1080×1920 设计稿原比例，居中留边展示，不拉伸内容 */
+    W = DESIGN_W;
+    H = DESIGN_H;
+  }
   app.style.width  = W+'px';
   app.style.height = H+'px';
-  const s = Math.min(vw/W, vh/H);
+  state.w = W; state.h = H;
+  const s = Math.min(vw / W, vh / H);
   app.style.transform = 'scale('+s+')';
   state.scale = s;
 }
 addEventListener('resize', fit, {passive:true});
 addEventListener('orientationchange', ()=>setTimeout(fit,160));
+if(window.visualViewport){ visualViewport.addEventListener('resize', fit, {passive:true}); }
 fit();
 
 /* ================= 进度 ================= */
@@ -2131,11 +2142,12 @@ function go(n, opt){
   n = clamp(n, 0, TOTAL-1);
   if(n===state.idx || state.mode!=='idle') return;
   state.mode = 'transitioning';
-  const x = opt.x==null ? 540 : opt.x;
+  const SW = state.w || 1080, SH = state.h || 1920;
+  const x = opt.x==null ? SW/2 : opt.x;
   const y = opt.y==null ? 1500 : opt.y;
   const R = Math.max(
-    Math.hypot(x,y), Math.hypot(1080-x,y),
-    Math.hypot(x,1920-y), Math.hypot(1080-x,1920-y)
+    Math.hypot(x,y), Math.hypot(SW-x,y),
+    Math.hypot(x,SH-y), Math.hypot(SW-x,SH-y)
   ) + 100;
   wipe.style.clipPath = 'circle(0px at '+x+'px '+y+'px)';
   const t0 = performance.now(), DUR = 0.9;
