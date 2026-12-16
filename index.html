@@ -561,6 +561,34 @@ input[type=range]::-moz-range-thumb{width:28px;height:28px;border-radius:50%;bac
 <body>
 <div id="viewport">
 <div id="app">
+<script>
+/* 首屏适配（提前执行）：整份 H5 是单文件，后面的内嵌音频很大。不等它下载完，先把舞台按屏幕缩放好，避免加载途中显示成放大裁切 */
+(function(){
+  var DW = 1080, DH = 1920;
+  window.__fitStage = function(){
+    var vw = Math.max(1, window.innerWidth || 1), vh = Math.max(1, window.innerHeight || 1);
+    var ratio = vw / vh, W = DW, H = DH;
+    if(ratio <= DW / DH){ H = Math.min(3200, Math.max(DH, Math.round(W / ratio))); }
+    var s = Math.min(vw / W, vh / H);
+    var app = document.getElementById('app');
+    if(app){ app.style.width = W + 'px'; app.style.height = H + 'px'; app.style.transform = 'scale(' + s + ')'; }
+    return { w: W, h: H, scale: s };
+  };
+  window.__fitStage();
+  window.addEventListener('resize', function(){ window.__fitStage(); }, {passive:true});
+  window.addEventListener('orientationchange', function(){ setTimeout(window.__fitStage, 160); });
+  if(window.visualViewport){ window.visualViewport.addEventListener('resize', function(){ window.__fitStage(); }, {passive:true}); }
+  /* 网络慢时给一个轻提示；主脚本一到就移除 */
+  setTimeout(function(){
+    if(window.__zyReady) return;
+    var hint = document.createElement('div');
+    hint.id = 'bootHint';
+    hint.textContent = '正在载入…';
+    hint.style.cssText = 'position:fixed;left:50%;bottom:26px;transform:translateX(-50%);z-index:99;padding:7px 18px;border-radius:999px;background:rgba(28,26,23,.74);color:#f3e9d6;font:13px/1.4 system-ui,-apple-system,sans-serif;letter-spacing:.14em;pointer-events:none;white-space:nowrap';
+    document.body.appendChild(hint);
+  }, 500);
+})();
+</script>
 
   <!-- ===== 公共 SVG 定义 ===== -->
   <svg id="defs" width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -2085,6 +2113,9 @@ const state = { idx:0, mode:'idle', scale:1, motif:'bat', color:'#a4362a', windS
 /* ================= 适配（自适应页面大小） ================= */
 const DESIGN_W = 1080, DESIGN_H = 1920;
 function fit(){
+  /* 优先用提前挂在 window 上的缩放函数（首屏脚本已经按同一规则算过） */
+  const r = window.__fitStage ? window.__fitStage() : null;
+  if(r){ state.w = r.w; state.h = r.h; state.scale = r.scale; return; }
   const vw = Math.max(1, innerWidth || 1), vh = Math.max(1, innerHeight || 1);
   const ratio = vw / vh;
   let W, H;
@@ -2982,6 +3013,8 @@ const BGMSUB   = '羽肿 · 背景音乐';
 })();
 
 /* ================= 启动 ================= */
+window.__zyReady = true;
+{ const bh = document.getElementById('bootHint'); if(bh && bh.parentNode) bh.parentNode.removeChild(bh); }
 const hash = (location.hash||'').match(/#p(\d+)/);
 const startAt = hash ? clamp(+hash[1]-1, 0, TOTAL-1) : 0;
 show(startAt);
